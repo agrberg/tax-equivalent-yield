@@ -146,3 +146,46 @@ describe('equivalentYields with a state', () => {
     expect(yieldOf(rows, 'corporate')).toBeGreaterThan(yieldOf(noState, 'corporate'));
   });
 });
+
+describe('equivalentYields splits tax by jurisdiction', () => {
+  const californian = makeInput({ taxYear: 2025, wages: 100_000, state: 'CA' });
+  const rows = equivalentYields({
+    profile: californian,
+    holding: 10_000,
+    anchor: { kind: 'inStateMuni', yield: 0.03 },
+  });
+  const rowOf = (kind: ProductKind) => rows.find((r) => r.kind === kind)!;
+
+  it('adds federal and state tax up to the total', () => {
+    rows.forEach((r) => expect(r.federalTax + r.stateTax).toBeCloseTo(r.taxOnInterest, 8));
+  });
+
+  it('charges a Treasury federal tax only and an out-of-state muni state tax only', () => {
+    expect(rowOf('treasury').stateTax).toBe(0);
+    expect(rowOf('treasury').federalTax).toBeGreaterThan(0);
+    expect(rowOf('outOfStateMuni').federalTax).toBe(0);
+    expect(rowOf('outOfStateMuni').stateTax).toBeGreaterThan(0);
+  });
+
+  it('charges the in-state muni neither, and the corporate bond both', () => {
+    expect(rowOf('inStateMuni').federalTax + rowOf('inStateMuni').stateTax).toBe(0);
+    expect(rowOf('corporate').federalTax).toBeGreaterThan(0);
+    expect(rowOf('corporate').stateTax).toBeGreaterThan(0);
+  });
+
+  it('reports each jurisdiction as a share of the interest', () => {
+    const corporate = rowOf('corporate');
+    const interest = corporate.federalTax / corporate.federalTaxRate;
+    expect(corporate.stateTax / interest).toBeCloseTo(corporate.stateTaxRate, 8);
+    expect(corporate.federalTaxRate + corporate.stateTaxRate).toBeCloseTo(corporate.blendedTaxRate, 8);
+  });
+
+  it('has no state tax when no state is selected', () => {
+    const noState = equivalentYields({
+      profile: { ...californian, state: null },
+      holding: 10_000,
+      anchor: { kind: 'inStateMuni', yield: 0.03 },
+    });
+    noState.forEach((r) => expect(r.stateTax).toBe(0));
+  });
+});

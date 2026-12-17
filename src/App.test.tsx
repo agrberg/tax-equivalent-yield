@@ -10,8 +10,9 @@ describe('App', () => {
     render(<App />);
     expect(screen.getByRole('heading', { name: /tax-equivalent yield/i })).toBeInTheDocument();
     const corporate = within(rowFor('corporate bond')).getByTestId('yield').textContent!;
-    expect(parseFloat(corporate)).toBeGreaterThan(5.6);
-    expect(parseFloat(corporate)).toBeLessThan(5.7);
+    // 22% federal bracket, no NIIT: 3.5% / (1 - 0.22) = 4.49%.
+    expect(parseFloat(corporate)).toBeGreaterThan(4.48);
+    expect(parseFloat(corporate)).toBeLessThan(4.5);
   });
 
   it('updates when the anchor yield changes', async () => {
@@ -31,10 +32,10 @@ describe('App', () => {
     expect(within(rowFor('corporate bond')).getByTestId('yield')).toBeInTheDocument();
   });
 
-  it('flags the product that is the anchor', () => {
+  it('marks the anchor product with a checked radio and no other row', () => {
     render(<App />);
-    expect(within(rowFor('in-state municipal')).getByText(/your product/i)).toBeInTheDocument();
-    expect(within(rowFor('corporate bond')).queryByText(/your product/i)).toBeNull();
+    expect(within(rowFor('in-state municipal')).getByRole('radio')).toBeChecked();
+    expect(within(rowFor('corporate bond')).getByRole('radio')).not.toBeChecked();
   });
 });
 
@@ -64,5 +65,65 @@ describe('App state tables note', () => {
     expect(screen.queryByRole('note')).toBeNull();
     await user.selectOptions(screen.getByLabelText(/tax year/i), '2026');
     expect(screen.getByRole('note')).toHaveTextContent(/2025 tables are used/);
+  });
+});
+
+describe('App defaults and layout', () => {
+  it('starts with $100,000 of wages and $10,000 invested', () => {
+    render(<App />);
+    expect(screen.getByLabelText(/^wages/i)).toHaveValue('100000');
+    expect(screen.getByLabelText(/amount invested/i)).toHaveValue('10000');
+  });
+
+  it('renders the same cells and a radio in every row, so choosing a product moves nothing', () => {
+    render(<App />);
+    const rows = screen.getAllByRole('row').slice(1);
+    expect(rows).toHaveLength(5);
+    rows.forEach((row) => {
+      expect(within(row).getAllByRole('cell')).toHaveLength(6);
+      expect(within(row).getByRole('radio')).toBeInTheDocument();
+    });
+  });
+});
+
+describe('App federal and state tax columns', () => {
+  const cell = (name: string, column: string) => within(rowFor(name)).getByTestId(column).textContent;
+
+  it('shows a dash for state tax when no state is chosen', () => {
+    render(<App />);
+    expect(cell('corporate bond', 'state-tax')).toBe('—');
+    expect(cell('corporate bond', 'federal-tax')).toMatch(/^\$[1-9]/);
+  });
+
+  it('splits the tax by jurisdiction for a Californian', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.selectOptions(screen.getByLabelText(/state of residence/i), 'CA');
+    expect(cell('out-of-state municipal', 'federal-tax')).toMatch(/^\$0/);
+    expect(cell('out-of-state municipal', 'state-tax')).toMatch(/^\$[1-9]/);
+    expect(cell('treasury', 'state-tax')).toMatch(/^\$0/);
+    expect(cell('treasury', 'federal-tax')).toMatch(/^\$[1-9]/);
+  });
+});
+
+describe('App row selection', () => {
+  it('selects a product when its row is clicked and keeps every other row the same', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    const names = ['in-state municipal', 'out-of-state municipal', 'treasury', 'corporate bond', 'certificate'];
+    const yields = () => names.map((n) => within(rowFor(n)).getByTestId('yield').textContent);
+    const before = yields();
+    await user.click(rowFor('corporate bond'));
+    expect(within(rowFor('corporate bond')).getByRole('radio')).toBeChecked();
+    expect(within(rowFor('in-state municipal')).getByRole('radio')).not.toBeChecked();
+    expect(screen.getByLabelText(/product you are looking at/i)).toHaveValue('corporate');
+    expect(yields()).toEqual(before);
+  });
+
+  it('selects a product from its radio with the keyboard', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(within(rowFor('treasury')).getByRole('radio'));
+    expect(screen.getByLabelText(/product you are looking at/i)).toHaveValue('treasury');
   });
 });
