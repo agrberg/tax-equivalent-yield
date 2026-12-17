@@ -1,7 +1,9 @@
 import { CALIFORNIA } from './california';
 import { ILLINOIS } from './illinois';
+import { MINNESOTA } from './minnesota';
 import { NEW_JERSEY } from './new-jersey';
 import { NEW_YORK } from './new-york';
+import { OREGON } from './oregon';
 import { PENNSYLVANIA } from './pennsylvania';
 import { VIRGINIA } from './virginia';
 import { isStateCode, type StateCode } from './codes';
@@ -13,8 +15,10 @@ export type { LocalityRules, StateRules, StateYearTables } from './types';
 export const STATES: Record<StateCode, StateRules> = {
   CA: CALIFORNIA,
   IL: ILLINOIS,
+  MN: MINNESOTA,
   NJ: NEW_JERSEY,
   NY: NEW_YORK,
+  OR: OREGON,
   PA: PENNSYLVANIA,
   VA: VIRGINIA,
 };
