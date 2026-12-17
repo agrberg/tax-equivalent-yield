@@ -1,13 +1,23 @@
 import { CALIFORNIA } from './california';
+import { ILLINOIS } from './illinois';
 import { NEW_JERSEY } from './new-jersey';
 import { NEW_YORK } from './new-york';
+import { PENNSYLVANIA } from './pennsylvania';
+import { VIRGINIA } from './virginia';
 import { isStateCode, type StateCode } from './codes';
 import type { LocalityRules, StateRules, StateYearTables } from './types';
 
 export { STATE_CODES, isStateCode, type StateCode } from './codes';
 export type { LocalityRules, StateRules, StateYearTables } from './types';
 
-export const STATES: Record<StateCode, StateRules> = { CA: CALIFORNIA, NJ: NEW_JERSEY, NY: NEW_YORK };
+export const STATES: Record<StateCode, StateRules> = {
+  CA: CALIFORNIA,
+  IL: ILLINOIS,
+  NJ: NEW_JERSEY,
+  NY: NEW_YORK,
+  PA: PENNSYLVANIA,
+  VA: VIRGINIA,
+};
 
 export const stateRulesFor = (code: string | null | undefined): StateRules | null =>
   isStateCode(code) ? STATES[code] : null;
