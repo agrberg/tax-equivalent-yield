@@ -1,7 +1,14 @@
 import type { ClassifiedIncome } from '../income';
 import { computeJurisdiction, type Jurisdiction } from '../jurisdiction';
 import { bracketsToBands } from '../engine';
-import { ORDINARY_SOURCES, INVESTMENT_SOURCES, type JurisdictionResult, type TaxInput } from '../types';
+import {
+  ALL_SOURCES,
+  ORDINARY_SOURCES,
+  INVESTMENT_SOURCES,
+  type IncomeSource,
+  type JurisdictionResult,
+  type TaxInput,
+} from '../types';
 import { ladder } from './ladder';
 import { localityRulesFor, stateTablesFor, tablesForYear } from './index';
 import type { DeductionContext, StateRules, StateYearTables } from './types';
@@ -44,8 +51,8 @@ function stateJurisdiction(
 }
 
 /**
- * The tax at the rate the filer typed in. It applies to the interest, dividends, and gains that the
- * state taxes, and not to wages, because a local school or city tax on investment income does not reach wages.
+ * The tax at the rate the filer typed in. It applies to interest only: the products compared here pay
+ * interest and return principal at maturity, so dividends and capital gains are out of scope.
  * With no state selected, Treasury and in-state municipal interest are exempt and other municipal interest is taxed.
  */
 export function computeTypedLocal(
@@ -54,14 +61,16 @@ export function computeTypedLocal(
   federalIncome: ClassifiedIncome,
 ): JurisdictionResult | null {
   if (!(input.localRate > 0)) return null;
-  const income = stateIncome(federalIncome, input, rules);
-  const amounts = { ...income.amounts, wages: 0, retirementIncome: 0 };
-  const ordinaryIncome = ORDINARY_SOURCES.reduce((sum, source) => sum + amounts[source], 0);
-  const investmentOnly = {
-    ...income,
+  const interest = stateIncome(federalIncome, input, rules).amounts.interest;
+  const amounts = Object.fromEntries(ALL_SOURCES.map((source) => [source, 0])) as Record<IncomeSource, number>;
+  amounts.interest = interest;
+  const interestOnly: ClassifiedIncome = {
     amounts,
-    ordinaryIncome,
-    totalIncome: ordinaryIncome + income.preferentialIncome,
+    ordinaryIncome: interest,
+    preferentialIncome: 0,
+    totalIncome: interest,
+    netInvestmentIncome: interest,
+    capitalNetLoss: { shortTerm: 0, longTerm: 0 },
   };
   return computeJurisdiction(
     {
@@ -71,7 +80,7 @@ export function computeTypedLocal(
       capitalLossLimit: input.filingStatus === 'mfs' ? 1500 : 3000,
       surcharges: [],
     },
-    investmentOnly,
+    interestOnly,
   );
 }
 

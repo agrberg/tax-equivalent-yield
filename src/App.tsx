@@ -169,8 +169,8 @@ export default function App() {
               aria-describedby="local-rate-hint"
             />
             <p id="local-rate-hint" className="text-xs text-muted-foreground">
-              Applies to taxable interest, dividends, and gains, not wages. Philadelphia residents: 3.74% (2025) applies
-              to some interest. Check whether your bond qualifies.
+              Applies to taxable interest only. Philadelphia residents: 3.74% (2025) applies to some interest. Check
+              whether your bond qualifies.
             </p>
           </div>
           <div className="flex flex-col gap-2">

@@ -7,9 +7,14 @@ const localTax = (overrides: Parameters<typeof makeInput>[0]) =>
   calculateTax(makeInput({ taxYear: 2025, wages: 100_000, localRate: 0.0374, ...overrides })).local?.tax ?? 0;
 
 describe('typed local tax rate', () => {
-  it('taxes interest, dividends, and gains at the typed rate, with no state selected', () => {
+  it('taxes interest at the typed rate, with no state selected', () => {
     expect(localTax({ interest: 10_000 })).toBeCloseTo(374, 2);
-    expect(localTax({ nonQualifiedDividends: 5_000, longTermGains: 5_000 })).toBeCloseTo(374, 2);
+  });
+
+  it('does not tax dividends or capital gains', () => {
+    expect(localTax({ nonQualifiedDividends: 5_000, qualifiedDividends: 5_000 })).toBe(0);
+    expect(localTax({ shortTermGains: 5_000, longTermGains: 5_000 })).toBe(0);
+    expect(localTax({ longTermGains: -5_000 })).toBe(0);
   });
 
   it('does not tax wages', () => {
