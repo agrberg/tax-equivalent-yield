@@ -1,0 +1,115 @@
+import { describe, expect, it } from 'vitest';
+import { calculateTax } from '@/tax/calculate';
+import { makeInput } from '@/tax/testUtils';
+import { equivalentYields, type ProductKind } from './equivalentYield';
+
+const HOLDING = 1_000_000;
+const highEarner = makeInput({ taxYear: 2025, wages: 250_000 });
+
+const yieldOf = (rows: ReturnType<typeof equivalentYields>, kind: ProductKind) =>
+  rows.find((r) => r.kind === kind)!.yield;
+
+describe('equivalentYields anchored on an in-state muni', () => {
+  const rows = equivalentYields({
+    profile: highEarner,
+    holding: HOLDING,
+    anchor: { kind: 'inStateMuni', yield: 0.035 },
+  });
+
+  it('returns the anchor unchanged', () => {
+    expect(yieldOf(rows, 'inStateMuni')).toBe(0.035);
+  });
+
+  it('needs a corporate yield above the bracket-lookup answer, because NIIT and bracket crossing add tax', () => {
+    const bracketLookup = 0.035 / (1 - 0.35);
+    expect(yieldOf(rows, 'corporate')).toBeGreaterThan(bracketLookup);
+    // Hand estimate: about $56.6k of interest on $1M, so about 5.66%.
+    expect(yieldOf(rows, 'corporate')).toBeGreaterThan(0.056);
+    expect(yieldOf(rows, 'corporate')).toBeLessThan(0.057);
+  });
+
+  it('leaves the same after-tax dollars as the muni, to the cent', () => {
+    const corporate = yieldOf(rows, 'corporate');
+    const base = calculateTax(highEarner).totalTax;
+    const withBond = calculateTax({ ...highEarner, interest: corporate * HOLDING }).totalTax;
+    expect(corporate * HOLDING - (withBond - base)).toBeCloseTo(0.035 * HOLDING, 2);
+  });
+
+  it('agrees with a brute-force scan of yields', () => {
+    const target = 0.035 * HOLDING;
+    const base = calculateTax(highEarner).totalTax;
+    let best = 0;
+    let bestGap = Infinity;
+    for (let y = 0.05; y <= 0.065; y += 0.00001) {
+      const afterTax = y * HOLDING - (calculateTax({ ...highEarner, interest: y * HOLDING }).totalTax - base);
+      const gap = Math.abs(afterTax - target);
+      if (gap < bestGap) {
+        bestGap = gap;
+        best = y;
+      }
+    }
+    expect(yieldOf(rows, 'corporate')).toBeCloseTo(best, 4);
+  });
+
+  it('prices a Treasury like a corporate bond and an out-of-state muni like an in-state muni (federal only)', () => {
+    expect(yieldOf(rows, 'treasury')).toBeCloseTo(yieldOf(rows, 'corporate'), 8);
+    expect(yieldOf(rows, 'outOfStateMuni')).toBeCloseTo(0.035, 10);
+  });
+
+  it('quotes the CD as a compounded yield of the corporate yield', () => {
+    const corporate = yieldOf(rows, 'corporate');
+    expect(yieldOf(rows, 'cd')).toBeCloseTo((1 + corporate / 2) ** 2 - 1, 10);
+  });
+});
+
+describe('equivalentYields negative cases', () => {
+  it('a filer with no taxable income needs no extra yield', () => {
+    const rows = equivalentYields({
+      profile: makeInput({ taxYear: 2025 }),
+      holding: 10_000,
+      anchor: { kind: 'inStateMuni', yield: 0.03 },
+    });
+    expect(yieldOf(rows, 'corporate')).toBeCloseTo(0.03, 6);
+  });
+
+  it('a zero anchor yield gives zero everywhere', () => {
+    const rows = equivalentYields({
+      profile: highEarner,
+      holding: HOLDING,
+      anchor: { kind: 'inStateMuni', yield: 0 },
+    });
+    rows.forEach((r) => expect(r.yield).toBeCloseTo(0, 10));
+  });
+});
+
+describe('equivalentYields anchored on a corporate bond', () => {
+  it('gives a muni yield below the corporate yield and round-trips', () => {
+    const forward = equivalentYields({
+      profile: highEarner,
+      holding: HOLDING,
+      anchor: { kind: 'inStateMuni', yield: 0.035 },
+    });
+    const corporate = yieldOf(forward, 'corporate');
+    const back = equivalentYields({
+      profile: highEarner,
+      holding: HOLDING,
+      anchor: { kind: 'corporate', yield: corporate },
+    });
+    expect(yieldOf(back, 'inStateMuni')).toBeCloseTo(0.035, 6);
+    expect(yieldOf(back, 'inStateMuni')).toBeLessThan(corporate);
+  });
+
+  it('round-trips through a CD anchor', () => {
+    const forward = equivalentYields({
+      profile: highEarner,
+      holding: HOLDING,
+      anchor: { kind: 'inStateMuni', yield: 0.035 },
+    });
+    const back = equivalentYields({
+      profile: highEarner,
+      holding: HOLDING,
+      anchor: { kind: 'cd', yield: yieldOf(forward, 'cd') },
+    });
+    expect(yieldOf(back, 'inStateMuni')).toBeCloseTo(0.035, 6);
+  });
+});
