@@ -75,8 +75,7 @@ export default function App() {
       <header>
         <h1 className="text-2xl font-semibold">Tax-equivalent yield calculator</h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          The yield each product needs to leave the same after-tax dollars, from the tax on your actual holding. Federal
-          tax only for now.
+          The yield each product needs to leave the same after-tax dollars, from the tax on your actual holding.
         </p>
       </header>
 
@@ -193,12 +192,12 @@ export default function App() {
             </colgroup>
             <thead>
               <tr className="border-b text-left text-muted-foreground">
-                <th className="py-2 pr-4 font-medium">Product</th>
+                <th className="py-2 pl-3 pr-4 font-medium">Product</th>
                 <th className="py-2 pr-4 text-right font-medium">Yield needed</th>
                 <th className="py-2 pr-4 text-right font-medium">Federal tax</th>
                 <th className="py-2 pr-4 text-right font-medium">State tax</th>
                 <th className="py-2 pr-4 text-right font-medium">Total tax rate</th>
-                <th className="py-2 text-right font-medium">After-tax yield</th>
+                <th className="py-2 pr-3 text-right font-medium">After-tax yield</th>
               </tr>
             </thead>
             <tbody>
@@ -210,7 +209,7 @@ export default function App() {
                     onClick={() => selectProduct(row)}
                     className={`cursor-pointer ${selected ? 'bg-primary/10' : 'odd:bg-muted/40 hover:bg-muted/70'}`}
                   >
-                    <td className="py-2 pl-2 pr-4">
+                    <td className="py-2 pl-3 pr-4">
                       <label className="flex cursor-pointer items-center gap-2">
                         <input
                           type="radio"
@@ -244,7 +243,7 @@ export default function App() {
                       )}
                     </td>
                     <td className="py-2 pr-4 text-right tabular-nums">{formatPercent(row.blendedTaxRate, 1)}</td>
-                    <td className="py-2 text-right tabular-nums">{formatPercent(row.afterTaxYield, 2)}</td>
+                    <td className="py-2 pr-3 text-right tabular-nums">{formatPercent(row.afterTaxYield, 2)}</td>
                   </tr>
                 );
               })}
