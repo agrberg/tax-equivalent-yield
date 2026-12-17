@@ -103,6 +103,7 @@ export function classifyIncome(input: TaxInput): ClassifiedIncome {
     wages: amt(input.wages),
     retirementIncome: amt(input.retirementIncome),
     interest: amt(input.interest),
+    treasuryInterest: amt(input.treasuryInterest),
     nonQualifiedDividends: amt(input.nonQualifiedDividends),
     shortTermGains: capital.shortTermGains,
     qualifiedDividends: amt(input.qualifiedDividends),

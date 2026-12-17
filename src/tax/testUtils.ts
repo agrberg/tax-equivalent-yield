@@ -12,10 +12,13 @@ export function makeInput(overrides: Partial<TaxInput> = {}): TaxInput {
     wages: 0,
     retirementIncome: 0,
     interest: 0,
+    treasuryInterest: 0,
     nonQualifiedDividends: 0,
     shortTermGains: 0,
     qualifiedDividends: 0,
     longTermGains: 0,
+    inStateMuniInterest: 0,
+    outOfStateMuniInterest: 0,
     deduction: null,
     ...overrides,
   };
