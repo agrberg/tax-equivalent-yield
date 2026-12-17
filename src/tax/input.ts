@@ -1,5 +1,6 @@
 import { ALL_SOURCES, TAX_EXEMPT_SOURCES, allowsNegativeAmount, coerceDeduction, type TaxInput } from './types';
 import { isFilingStatus } from './filingStatus';
+import { isStateCode } from './states/codes';
 import { DEFAULT_TAX_YEAR, isSupportedTaxYear } from './years';
 
 /** The largest magnitude any income or deduction amount can take; larger values clamp to it. */
@@ -38,6 +39,9 @@ export function normalizeInput(input: TaxInput): TaxInput {
   }
   if (!isFilingStatus(normalized.filingStatus)) {
     normalized.filingStatus = 'single';
+  }
+  if (!isStateCode(normalized.state)) {
+    normalized.state = null;
   }
   if (!isSupportedTaxYear(normalized.taxYear)) {
     normalized.taxYear = DEFAULT_TAX_YEAR;

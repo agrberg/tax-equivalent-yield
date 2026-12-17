@@ -9,6 +9,7 @@ export function makeInput(overrides: Partial<TaxInput> = {}): TaxInput {
   return {
     filingStatus: 'single',
     taxYear: 2026,
+    state: null,
     wages: 0,
     retirementIncome: 0,
     interest: 0,

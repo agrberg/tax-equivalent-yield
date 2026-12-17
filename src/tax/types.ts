@@ -1,3 +1,5 @@
+import type { StateCode } from './states/codes';
+
 export type FilingStatus = 'single' | 'mfj' | 'hoh' | 'mfs';
 
 /** Individual income sources the user enters. */
@@ -83,6 +85,8 @@ export interface TaxInput {
   filingStatus: FilingStatus;
   /** Tax year whose tables drive the calculation. See TaxYearTables / the years registry. */
   taxYear: number;
+  /** The state of residence whose income tax is added, or null for federal tax only. */
+  state: StateCode | null;
   wages: number;
   retirementIncome: number;
   interest: number;
@@ -258,8 +262,11 @@ export interface TaxResult {
   ordinaryIncome: number;
   preferentialIncome: number;
 
-  /** Federal computation. A second jurisdiction (state) would sit alongside as `state`. */
   federal: JurisdictionResult;
+  /** The state's computation, or null when no state is selected. */
+  state: JurisdictionResult | null;
+  /** The year of the state tables used. It differs from `taxYear` when the state has not published that year. */
+  stateTablesYear: number | null;
 
   /**
    * Capital-gains netting summary (IRC §1222/§1211/§1212): the net short-/long-term
@@ -282,7 +289,7 @@ export interface TaxResult {
 
   /** Per-source amount + tax + effective rate, combined across jurisdictions (today: federal). */
   sourceBreakdown: SourceBreakdown[];
-  /** Combined tax and weighted effective rate across jurisdictions (today: federal). */
+  /** Federal plus state tax, and the effective rate on total income. */
   totalTax: number;
   effectiveRate: number;
 }

@@ -4,9 +4,11 @@ import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { FILING_STATUS_LABELS, FILING_STATUSES } from '@/tax/filingStatus';
 import { formatCurrency, formatPercent } from '@/tax/format';
+import { calculateTax } from '@/tax/calculate';
 import { normalizeInput } from '@/tax/input';
 import type { FilingStatus, TaxInput } from '@/tax/types';
 import { AVAILABLE_YEARS } from '@/tax/years';
+import { STATE_CODES, STATES, isStateCode, type StateCode } from '@/tax/states';
 import { equivalentYields, PRODUCT_KINDS, type ProductKind } from '@/tey/equivalentYield';
 
 const PRODUCT_LABELS: Record<ProductKind, string> = {
@@ -29,15 +31,17 @@ const parseNumber = (text: string): number => {
 export default function App() {
   const [filingStatus, setFilingStatus] = useState<FilingStatus>('single');
   const [taxYear, setTaxYear] = useState(2025);
+  const [state, setState] = useState<StateCode | null>(null);
   const [wages, setWages] = useState('250000');
   const [holding, setHolding] = useState('1000000');
   const [anchorKind, setAnchorKind] = useState<ProductKind>('inStateMuni');
   const [anchorYield, setAnchorYield] = useState('3.5');
 
-  const rows = useMemo(() => {
+  const { rows, stateTablesYear } = useMemo(() => {
     const profile: TaxInput = normalizeInput({
       filingStatus,
       taxYear,
+      state,
       deduction: null,
       wages: parseNumber(wages),
       retirementIncome: 0,
@@ -50,12 +54,15 @@ export default function App() {
       inStateMuniInterest: 0,
       outOfStateMuniInterest: 0,
     });
-    return equivalentYields({
-      profile,
-      holding: parseNumber(holding),
-      anchor: { kind: anchorKind, yield: parseNumber(anchorYield) / 100 },
-    });
-  }, [filingStatus, taxYear, wages, holding, anchorKind, anchorYield]);
+    return {
+      stateTablesYear: calculateTax(profile).stateTablesYear,
+      rows: equivalentYields({
+        profile,
+        holding: parseNumber(holding),
+        anchor: { kind: anchorKind, yield: parseNumber(anchorYield) / 100 },
+      }),
+    };
+  }, [filingStatus, taxYear, state, wages, holding, anchorKind, anchorYield]);
 
   return (
     <main className="mx-auto flex max-w-4xl flex-col gap-6 p-6">
@@ -104,6 +111,22 @@ export default function App() {
             </select>
           </div>
           <div className="flex flex-col gap-2">
+            <Label htmlFor="state">State of residence</Label>
+            <select
+              id="state"
+              className={selectClass}
+              value={state ?? ''}
+              onChange={(e) => setState(isStateCode(e.target.value) ? e.target.value : null)}
+            >
+              <option value="">None (federal tax only)</option>
+              {STATE_CODES.map((code) => (
+                <option key={code} value={code}>
+                  {STATES[code].name}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="flex flex-col gap-2">
             <Label htmlFor="wages">Wages ($)</Label>
             <Input id="wages" inputMode="decimal" value={wages} onChange={(e) => setWages(e.target.value)} />
           </div>
@@ -137,6 +160,12 @@ export default function App() {
           </div>
         </CardContent>
       </Card>
+
+      {state && stateTablesYear !== taxYear && (
+        <p role="note" className="text-sm text-muted-foreground">
+          {STATES[state].name} has not published {taxYear} tax tables here, so the {stateTablesYear} tables are used.
+        </p>
+      )}
 
       <Card>
         <CardHeader>

@@ -113,3 +113,36 @@ describe('equivalentYields anchored on a corporate bond', () => {
     expect(yieldOf(back, 'inStateMuni')).toBeCloseTo(0.035, 6);
   });
 });
+
+describe('equivalentYields with a state', () => {
+  const californian = makeInput({ taxYear: 2025, wages: 250_000, state: 'CA' });
+  const rows = equivalentYields({
+    profile: californian,
+    holding: HOLDING,
+    anchor: { kind: 'inStateMuni', yield: 0.035 },
+  });
+
+  it('orders the products by how much tax each pays: in-state muni, out-of-state muni, Treasury, corporate', () => {
+    expect(yieldOf(rows, 'inStateMuni')).toBe(0.035);
+    expect(yieldOf(rows, 'outOfStateMuni')).toBeGreaterThan(yieldOf(rows, 'inStateMuni'));
+    expect(yieldOf(rows, 'treasury')).toBeGreaterThan(yieldOf(rows, 'outOfStateMuni'));
+    expect(yieldOf(rows, 'corporate')).toBeGreaterThan(yieldOf(rows, 'treasury'));
+  });
+
+  it('needs an out-of-state muni near 3.5% / (1 - 9.3%), California tax only', () => {
+    const outOfState = yieldOf(rows, 'outOfStateMuni');
+    expect(outOfState).toBeGreaterThan(0.0385);
+    expect(outOfState).toBeLessThan(0.0387);
+  });
+
+  it('charges the Treasury no California tax and the corporate bond both', () => {
+    const treasury = rows.find((r) => r.kind === 'treasury')!;
+    const noState = equivalentYields({
+      profile: { ...californian, state: null },
+      holding: HOLDING,
+      anchor: { kind: 'inStateMuni', yield: 0.035 },
+    });
+    expect(treasury.yield).toBeCloseTo(yieldOf(noState, 'treasury'), 8);
+    expect(yieldOf(rows, 'corporate')).toBeGreaterThan(yieldOf(noState, 'corporate'));
+  });
+});

@@ -4,6 +4,8 @@ import { federalJurisdiction } from './federal';
 import { computeJurisdiction } from './jurisdiction';
 import { buildBreakdown } from './attribution';
 import { taxTablesFor } from './years';
+import { stateRulesFor } from './states';
+import { computeState } from './states/compute';
 
 export function calculateTax(inputRaw: TaxInput): TaxResult {
   const income = classifyIncome(inputRaw);
@@ -12,6 +14,9 @@ export function calculateTax(inputRaw: TaxInput): TaxResult {
   // the effective amount against the tables, so the fallback lives in one place.
   const jurisdiction = federalJurisdiction(inputRaw.filingStatus, tables, inputRaw.deduction);
   const fed = computeJurisdiction(jurisdiction, income);
+
+  const stateRules = stateRulesFor(inputRaw.state);
+  const state = stateRules ? computeState(stateRules, inputRaw, income) : null;
 
   const surcharges = jurisdiction.surcharges.map((rule, i) => ({ rule, result: fed.surcharges[i] }));
 
@@ -26,6 +31,8 @@ export function calculateTax(inputRaw: TaxInput): TaxResult {
   // The net short-/long-term figures as entered (finite-coerced), for the netting summary.
   const netShortTerm = Number.isFinite(inputRaw.shortTermGains) ? inputRaw.shortTermGains : 0;
   const netLongTerm = Number.isFinite(inputRaw.longTermGains) ? inputRaw.longTermGains : 0;
+
+  const totalTax = fed.tax + (state?.result.tax ?? 0);
 
   return {
     input: inputRaw,
@@ -44,8 +51,10 @@ export function calculateTax(inputRaw: TaxInput): TaxResult {
       carryover: fed.capitalLoss.carryover,
     },
     federal: fed,
+    state: state?.result ?? null,
+    stateTablesYear: state?.tablesYear ?? null,
     sourceBreakdown,
-    totalTax: fed.tax,
-    effectiveRate: income.totalIncome > 0 ? fed.tax / income.totalIncome : 0,
+    totalTax,
+    effectiveRate: income.totalIncome > 0 ? totalTax / income.totalIncome : 0,
   };
 }
