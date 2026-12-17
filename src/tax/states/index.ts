@@ -1,6 +1,7 @@
 import { CALIFORNIA } from './california';
 import { ILLINOIS } from './illinois';
 import { ALASKA, FLORIDA, NEVADA, SOUTH_DAKOTA, TENNESSEE, TEXAS, WASHINGTON, WYOMING } from './no-income-tax';
+import { MASSACHUSETTS } from './massachusetts';
 import { MARYLAND } from './maryland';
 import { MINNESOTA } from './minnesota';
 import { NEW_JERSEY } from './new-jersey';
@@ -19,6 +20,7 @@ export const STATES: Record<StateCode, StateRules> = {
   CA: CALIFORNIA,
   FL: FLORIDA,
   IL: ILLINOIS,
+  MA: MASSACHUSETTS,
   MD: MARYLAND,
   MN: MINNESOTA,
   NJ: NEW_JERSEY,
