@@ -1,3 +1,4 @@
+import type { ClassifiedIncome } from '../income';
 import type { SurchargeRule } from '../surcharges';
 import type { FilingStatus, OrdinaryBracket } from '../types';
 import type { StateCode } from './codes';
@@ -37,6 +38,8 @@ export interface DeductionContext {
   treasuryInterest: number;
   /** Net short-term and long-term gains taxed this year, after netting. */
   netCapitalGain: number;
+  /** The income this state taxes: Treasury interest removed and the municipal interest the state taxes added as interest. */
+  income: ClassifiedIncome;
 }
 
 /**

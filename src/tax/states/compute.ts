@@ -114,6 +114,7 @@ export function computeState(
     federalIncomeTax,
     treasuryInterest: amount(input.treasuryInterest),
     netCapitalGain: income.amounts.shortTermGains + income.amounts.longTermGains,
+    income,
   };
   const stateSide = stateJurisdiction(rules, input, tables, context);
   const computed = computeJurisdiction(stateSide, income);
