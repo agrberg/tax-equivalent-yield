@@ -5,6 +5,7 @@ export type IncomeSource =
   | 'wages'
   | 'retirementIncome'
   | 'interest'
+  | 'treasuryInterest'
   | 'nonQualifiedDividends'
   | 'shortTermGains'
   | 'qualifiedDividends'
@@ -15,6 +16,7 @@ export const ORDINARY_SOURCES: IncomeSource[] = [
   'wages',
   'retirementIncome',
   'interest',
+  'treasuryInterest',
   'nonQualifiedDividends',
   'shortTermGains',
 ];
@@ -24,6 +26,14 @@ export const PREFERENTIAL_SOURCES: IncomeSource[] = ['qualifiedDividends', 'long
 
 /** Every income source, ordinary pool first then preferential. */
 export const ALL_SOURCES: IncomeSource[] = [...ORDINARY_SOURCES, ...PREFERENTIAL_SOURCES];
+
+/**
+ * Federally tax-exempt municipal interest, kept apart from `IncomeSource` because it never enters
+ * federal income, MAGI, or NIIT. A state jurisdiction decides whether each kind is taxed there.
+ */
+export type TaxExemptSource = 'inStateMuniInterest' | 'outOfStateMuniInterest';
+
+export const TAX_EXEMPT_SOURCES: readonly TaxExemptSource[] = ['inStateMuniInterest', 'outOfStateMuniInterest'];
 
 /**
  * The subset of sources that may be negative — a capital *loss*. Short- and long-term gains
@@ -54,6 +64,7 @@ export const allowsNegativeAmount = (source: IncomeSource): source is SignedSour
  */
 export const INVESTMENT_SOURCES: IncomeSource[] = [
   'interest',
+  'treasuryInterest',
   'nonQualifiedDividends',
   'shortTermGains',
   'qualifiedDividends',
@@ -75,10 +86,16 @@ export interface TaxInput {
   wages: number;
   retirementIncome: number;
   interest: number;
+  /** U.S. Treasury and agency interest: federally taxed like `interest`, exempt from state tax. */
+  treasuryInterest: number;
   nonQualifiedDividends: number;
   shortTermGains: number;
   qualifiedDividends: number;
   longTermGains: number;
+  /** Municipal interest from the filer's own state. Federally exempt. */
+  inStateMuniInterest: number;
+  /** Municipal interest from any other state. Federally exempt. */
+  outOfStateMuniInterest: number;
   /** Deduction applied before computing tax. null = use the standard deduction from tables. */
   deduction: number | null;
 }

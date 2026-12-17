@@ -1,4 +1,4 @@
-import { ALL_SOURCES, allowsNegativeAmount, coerceDeduction, type TaxInput } from './types';
+import { ALL_SOURCES, TAX_EXEMPT_SOURCES, allowsNegativeAmount, coerceDeduction, type TaxInput } from './types';
 import { isFilingStatus } from './filingStatus';
 import { DEFAULT_TAX_YEAR, isSupportedTaxYear } from './years';
 
@@ -31,6 +31,10 @@ export function normalizeInput(input: TaxInput): TaxInput {
       // `+ 0` turns the -0 that Math.round gives for (-0.5, 0) into 0.
       normalized[source] = Math.min(MAX_INPUT_AMOUNT, Math.max(min, Math.round(n))) + 0;
     }
+  }
+  for (const source of TAX_EXEMPT_SOURCES) {
+    const n = normalized[source];
+    normalized[source] = Number.isFinite(n) ? Math.min(MAX_INPUT_AMOUNT, Math.max(0, Math.round(n))) + 0 : 0;
   }
   if (!isFilingStatus(normalized.filingStatus)) {
     normalized.filingStatus = 'single';
