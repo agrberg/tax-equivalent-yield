@@ -1,10 +1,8 @@
 import { bracketsToBands, taxOverRange } from '../engine';
+import { ladder } from './ladder';
 import type { SurchargeRule } from '../surcharges';
-import type { FilingStatus, OrdinaryBracket } from '../types';
+import type { FilingStatus } from '../types';
 import type { LocalityRules, LocalityYearTables, StateRules, StateYearTables } from './types';
-
-const ladder = (rates: number[], mins: number[]): OrdinaryBracket[] =>
-  mins.map((min, i) => ({ rate: rates[i], min, max: mins[i + 1] ?? Infinity }));
 
 const NY_RATES = [0.04, 0.045, 0.0525, 0.055, 0.06, 0.0685, 0.0965, 0.103, 0.109];
 const NYC_RATES = [0.03078, 0.03762, 0.03819, 0.03876];
