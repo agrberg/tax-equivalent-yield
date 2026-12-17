@@ -16,7 +16,9 @@ export function calculateTax(inputRaw: TaxInput): TaxResult {
   const fed = computeJurisdiction(jurisdiction, income);
 
   const stateRules = stateRulesFor(inputRaw.state);
-  const computed = stateRules ? computeState(stateRules, inputRaw, income) : null;
+  const computed = stateRules
+    ? computeState(stateRules, inputRaw, income, fed.ordinaryTax + fed.capitalGainsTax)
+    : null;
   const state = computed?.state ?? null;
   const local = computed?.local ?? null;
 

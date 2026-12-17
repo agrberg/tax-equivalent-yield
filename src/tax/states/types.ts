@@ -25,6 +25,16 @@ export interface LocalityRules {
   years: readonly LocalityYearTables[];
 }
 
+/** What a state's deduction and credit rules read. */
+export interface DeductionContext {
+  filingStatus: FilingStatus;
+  tables: StateYearTables;
+  /** Federal adjusted gross income: municipal interest is excluded, Treasury interest is included. */
+  federalAgi: number;
+  /** Federal income tax before the net investment income tax and the payroll surcharges. */
+  federalIncomeTax: number;
+}
+
 /**
  * One state's rules. A state taxes capital gains as ordinary income unless its rules say otherwise,
  * and never taxes Treasury interest (federal law, 31 U.S.C. § 3124).
@@ -37,6 +47,10 @@ export interface StateRules {
   taxesInStateMuniInterest: boolean;
   taxesOutOfStateMuniInterest: boolean;
   surcharges(filingStatus: FilingStatus, tables: StateYearTables): SurchargeRule[];
+  /** Replaces the table's standard deduction when the deduction depends on income or on federal tax. */
+  deduction?(context: DeductionContext): number;
+  /** A credit against the state's tax. The state's tax cannot go below zero. */
+  credit?(context: DeductionContext): number;
   /** Local income taxes a resident can add, by locality code. */
   localities?: Readonly<Record<string, LocalityRules>>;
 }

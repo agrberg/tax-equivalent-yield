@@ -3,7 +3,7 @@ import { computeJurisdiction, type Jurisdiction } from '../jurisdiction';
 import { bracketsToBands } from '../engine';
 import { ORDINARY_SOURCES, INVESTMENT_SOURCES, type JurisdictionResult, type TaxInput } from '../types';
 import { localityRulesFor, stateTablesFor, tablesForYear } from './index';
-import type { StateRules, StateYearTables } from './types';
+import type { DeductionContext, StateRules, StateYearTables } from './types';
 
 const amount = (n: number): number => (Number.isFinite(n) ? Math.max(0, n) : 0);
 
@@ -27,11 +27,16 @@ function stateIncome(income: ClassifiedIncome, input: TaxInput, rules: StateRule
   };
 }
 
-function stateJurisdiction(rules: StateRules, input: TaxInput, tables: StateYearTables): Jurisdiction {
+function stateJurisdiction(
+  rules: StateRules,
+  input: TaxInput,
+  tables: StateYearTables,
+  context: DeductionContext,
+): Jurisdiction {
   return {
     key: rules.code,
     ordinaryBands: bracketsToBands(tables.ordinaryBrackets[input.filingStatus]),
-    deduction: tables.standardDeduction[input.filingStatus],
+    deduction: rules.deduction ? rules.deduction(context) : tables.standardDeduction[input.filingStatus],
     capitalLossLimit: input.filingStatus === 'mfs' ? 1500 : 3000,
     surcharges: rules.surcharges(input.filingStatus, tables),
   };
@@ -50,11 +55,20 @@ export function computeState(
   rules: StateRules,
   input: TaxInput,
   federalIncome: ClassifiedIncome,
+  federalIncomeTax: number,
 ): { state: Computed; local: Computed | null } {
   const tables = stateTablesFor(rules, input.taxYear);
   const income = stateIncome(federalIncome, input, rules);
-  const stateSide = stateJurisdiction(rules, input, tables);
-  const state = { result: computeJurisdiction(stateSide, income), tablesYear: tables.year };
+  const context: DeductionContext = {
+    filingStatus: input.filingStatus,
+    tables,
+    federalAgi: federalIncome.totalIncome,
+    federalIncomeTax,
+  };
+  const stateSide = stateJurisdiction(rules, input, tables, context);
+  const computed = computeJurisdiction(stateSide, income);
+  const credit = Math.min(computed.tax, Math.max(0, rules.credit?.(context) ?? 0));
+  const state = { result: { ...computed, tax: computed.tax - credit }, tablesYear: tables.year };
 
   const locality = localityRulesFor(rules, input.locality);
   if (!locality) return { state, local: null };
