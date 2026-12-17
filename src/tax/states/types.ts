@@ -33,6 +33,10 @@ export interface DeductionContext {
   federalAgi: number;
   /** Federal income tax before the net investment income tax and the payroll surcharges. */
   federalIncomeTax: number;
+  /** Treasury interest in federal AGI, which some states leave out of their income tests. */
+  treasuryInterest: number;
+  /** Net short-term and long-term gains taxed this year, after netting. */
+  netCapitalGain: number;
 }
 
 /**
@@ -51,6 +55,8 @@ export interface StateRules {
   deduction?(context: DeductionContext): number;
   /** A credit against the state's tax. The state's tax cannot go below zero. */
   credit?(context: DeductionContext): number;
+  /** A tax on top of the bracket tax and the surcharges. */
+  additionalTax?(context: DeductionContext): number;
   /** Local income taxes a resident can add, by locality code. */
   localities?: Readonly<Record<string, LocalityRules>>;
 }

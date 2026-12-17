@@ -64,11 +64,14 @@ export function computeState(
     tables,
     federalAgi: federalIncome.totalIncome,
     federalIncomeTax,
+    treasuryInterest: amount(input.treasuryInterest),
+    netCapitalGain: income.amounts.shortTermGains + income.amounts.longTermGains,
   };
   const stateSide = stateJurisdiction(rules, input, tables, context);
   const computed = computeJurisdiction(stateSide, income);
-  const credit = Math.min(computed.tax, Math.max(0, rules.credit?.(context) ?? 0));
-  const state = { result: { ...computed, tax: computed.tax - credit }, tablesYear: tables.year };
+  const extraTax = Math.max(0, rules.additionalTax?.(context) ?? 0);
+  const credit = Math.min(computed.tax + extraTax, Math.max(0, rules.credit?.(context) ?? 0));
+  const state = { result: { ...computed, tax: computed.tax + extraTax - credit }, tablesYear: tables.year };
 
   const locality = localityRulesFor(rules, input.locality);
   if (!locality) return { state, local: null };
