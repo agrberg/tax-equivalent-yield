@@ -89,6 +89,8 @@ export interface TaxInput {
   state: StateCode | null;
   /** A local income tax of the state, by its code (for example 'NYC'), or null for none. */
   locality: string | null;
+  /** A local tax rate the filer types in, as a fraction. It applies to interest, dividends, and gains the state taxes, not to wages. */
+  localRate: number;
   wages: number;
   retirementIncome: number;
   interest: number;

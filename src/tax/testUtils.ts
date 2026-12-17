@@ -11,6 +11,7 @@ export function makeInput(overrides: Partial<TaxInput> = {}): TaxInput {
     taxYear: 2026,
     state: null,
     locality: null,
+    localRate: 0,
     wages: 0,
     retirementIncome: 0,
     interest: 0,

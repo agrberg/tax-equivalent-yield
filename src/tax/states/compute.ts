@@ -2,6 +2,7 @@ import type { ClassifiedIncome } from '../income';
 import { computeJurisdiction, type Jurisdiction } from '../jurisdiction';
 import { bracketsToBands } from '../engine';
 import { ORDINARY_SOURCES, INVESTMENT_SOURCES, type JurisdictionResult, type TaxInput } from '../types';
+import { ladder } from './ladder';
 import { localityRulesFor, stateTablesFor, tablesForYear } from './index';
 import type { DeductionContext, StateRules, StateYearTables } from './types';
 
@@ -12,10 +13,10 @@ const amount = (n: number): number => (Number.isFinite(n) ? Math.max(0, n) : 0);
  * interest the state taxes added as ordinary interest. A state with no preferential ladder folds
  * capital gains into ordinary income inside `computeJurisdiction`.
  */
-function stateIncome(income: ClassifiedIncome, input: TaxInput, rules: StateRules): ClassifiedIncome {
+function stateIncome(income: ClassifiedIncome, input: TaxInput, rules: StateRules | null): ClassifiedIncome {
   const taxedMuni =
-    (rules.taxesInStateMuniInterest ? amount(input.inStateMuniInterest) : 0) +
-    (rules.taxesOutOfStateMuniInterest ? amount(input.outOfStateMuniInterest) : 0);
+    (rules?.taxesInStateMuniInterest ? amount(input.inStateMuniInterest) : 0) +
+    ((rules?.taxesOutOfStateMuniInterest ?? true) ? amount(input.outOfStateMuniInterest) : 0);
   const amounts = { ...income.amounts, treasuryInterest: 0, interest: income.amounts.interest + taxedMuni };
   const ordinaryIncome = ORDINARY_SOURCES.reduce((sum, source) => sum + amounts[source], 0);
   return {
@@ -41,6 +42,44 @@ function stateJurisdiction(
     surcharges: rules.surcharges(input.filingStatus, tables),
   };
 }
+
+/**
+ * The tax at the rate the filer typed in. It applies to the interest, dividends, and gains that the
+ * state taxes, and not to wages, because a local school or city tax on investment income does not reach wages.
+ * With no state selected, Treasury and in-state municipal interest are exempt and other municipal interest is taxed.
+ */
+export function computeTypedLocal(
+  rules: StateRules | null,
+  input: TaxInput,
+  federalIncome: ClassifiedIncome,
+): JurisdictionResult | null {
+  if (!(input.localRate > 0)) return null;
+  const income = stateIncome(federalIncome, input, rules);
+  const amounts = { ...income.amounts, wages: 0, retirementIncome: 0 };
+  const ordinaryIncome = ORDINARY_SOURCES.reduce((sum, source) => sum + amounts[source], 0);
+  const investmentOnly = {
+    ...income,
+    amounts,
+    ordinaryIncome,
+    totalIncome: ordinaryIncome + income.preferentialIncome,
+  };
+  return computeJurisdiction(
+    {
+      key: 'typedLocal',
+      ordinaryBands: bracketsToBands(ladder([input.localRate], [0])),
+      deduction: 0,
+      capitalLossLimit: input.filingStatus === 'mfs' ? 1500 : 3000,
+      surcharges: [],
+    },
+    investmentOnly,
+  );
+}
+
+/** The chosen locality's tax plus the typed-rate tax, or whichever one exists. */
+export const addLocalTax = (
+  chosen: JurisdictionResult | null,
+  typed: JurisdictionResult | null,
+): JurisdictionResult | null => (chosen && typed ? { ...chosen, tax: chosen.tax + typed.tax } : (chosen ?? typed));
 
 interface Computed {
   result: JurisdictionResult;

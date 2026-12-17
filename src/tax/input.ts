@@ -7,6 +7,9 @@ import { DEFAULT_TAX_YEAR, isSupportedTaxYear } from './years';
 /** The largest magnitude any income or deduction amount can take; larger values clamp to it. */
 export const MAX_INPUT_AMOUNT = 1_000_000_000_000;
 
+/** The largest typed local tax rate, as a fraction. */
+export const MAX_LOCAL_RATE = 0.2;
+
 /**
  * Fill any missing or non-finite income field with 0, and reset an unrecognized
  * filing status to `single`. Input saved before a source existed (e.g. retirement
@@ -47,6 +50,9 @@ export function normalizeInput(input: TaxInput): TaxInput {
   if (localityRulesFor(stateRulesFor(normalized.state), normalized.locality) === null) {
     normalized.locality = null;
   }
+  normalized.localRate = Number.isFinite(normalized.localRate)
+    ? Math.min(MAX_LOCAL_RATE, Math.max(0, normalized.localRate))
+    : 0;
   if (!isSupportedTaxYear(normalized.taxYear)) {
     normalized.taxYear = DEFAULT_TAX_YEAR;
   }
