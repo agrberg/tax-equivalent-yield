@@ -11,6 +11,20 @@ export interface StateYearTables {
   standardDeduction: Record<FilingStatus, number>;
 }
 
+/** The figures of one locality's tax year. A locality taxes the same income base as its state. */
+export interface LocalityYearTables {
+  year: number;
+  source: string;
+  ordinaryBrackets: Record<FilingStatus, OrdinaryBracket[]>;
+}
+
+export interface LocalityRules {
+  code: string;
+  name: string;
+  /** Published years, newest first. */
+  years: readonly LocalityYearTables[];
+}
+
 /**
  * One state's rules. A state taxes capital gains as ordinary income unless its rules say otherwise,
  * and never taxes Treasury interest (federal law, 31 U.S.C. § 3124).
@@ -23,4 +37,6 @@ export interface StateRules {
   taxesInStateMuniInterest: boolean;
   taxesOutOfStateMuniInterest: boolean;
   surcharges(filingStatus: FilingStatus, tables: StateYearTables): SurchargeRule[];
+  /** Local income taxes a resident can add, by locality code. */
+  localities?: Readonly<Record<string, LocalityRules>>;
 }

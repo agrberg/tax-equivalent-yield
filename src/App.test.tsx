@@ -80,7 +80,7 @@ describe('App defaults and layout', () => {
     const rows = screen.getAllByRole('row').slice(1);
     expect(rows).toHaveLength(5);
     rows.forEach((row) => {
-      expect(within(row).getAllByRole('cell')).toHaveLength(6);
+      expect(within(row).getAllByRole('cell')).toHaveLength(7);
       expect(within(row).getByRole('radio')).toBeInTheDocument();
     });
   });
@@ -125,5 +125,30 @@ describe('App row selection', () => {
     render(<App />);
     await user.click(within(rowFor('treasury')).getByRole('radio'));
     expect(screen.getByLabelText(/product you are looking at/i)).toHaveValue('treasury');
+  });
+});
+
+describe('App locality', () => {
+  it('offers New York City only after New York is chosen', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    expect(screen.queryByLabelText(/local tax/i)).toBeNull();
+    await user.selectOptions(screen.getByLabelText(/state of residence/i), 'CA');
+    expect(screen.queryByLabelText(/local tax/i)).toBeNull();
+    await user.selectOptions(screen.getByLabelText(/state of residence/i), 'NY');
+    expect(screen.getByLabelText(/local tax/i)).toBeInTheDocument();
+  });
+
+  it('adds city tax to the out-of-state municipal row and resets when the state changes', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.selectOptions(screen.getByLabelText(/state of residence/i), 'NY');
+    expect(within(rowFor('out-of-state municipal')).getByTestId('local-tax').textContent).toBe('—');
+    await user.selectOptions(screen.getByLabelText(/local tax/i), 'NYC');
+    expect(within(rowFor('out-of-state municipal')).getByTestId('local-tax').textContent).toMatch(/^\$[1-9]/);
+    await user.selectOptions(screen.getByLabelText(/state of residence/i), 'CA');
+    expect(within(rowFor('out-of-state municipal')).getByTestId('local-tax').textContent).toBe('—');
+    await user.selectOptions(screen.getByLabelText(/state of residence/i), 'NY');
+    expect(screen.getByLabelText(/local tax/i)).toHaveValue('');
   });
 });

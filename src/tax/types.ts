@@ -87,6 +87,8 @@ export interface TaxInput {
   taxYear: number;
   /** The state of residence whose income tax is added, or null for federal tax only. */
   state: StateCode | null;
+  /** A local income tax of the state, by its code (for example 'NYC'), or null for none. */
+  locality: string | null;
   wages: number;
   retirementIncome: number;
   interest: number;
@@ -265,6 +267,8 @@ export interface TaxResult {
   federal: JurisdictionResult;
   /** The state's computation, or null when no state is selected. */
   state: JurisdictionResult | null;
+  /** The locality's computation, or null when none is selected. */
+  local: JurisdictionResult | null;
   /** The year of the state tables used. It differs from `taxYear` when the state has not published that year. */
   stateTablesYear: number | null;
 
@@ -289,7 +293,7 @@ export interface TaxResult {
 
   /** Per-source amount + tax + effective rate, combined across jurisdictions (today: federal). */
   sourceBreakdown: SourceBreakdown[];
-  /** Federal plus state tax, and the effective rate on total income. */
+  /** Federal plus state plus local tax, and the effective rate on total income. */
   totalTax: number;
   effectiveRate: number;
 }

@@ -2,7 +2,7 @@ import type { ClassifiedIncome } from '../income';
 import { computeJurisdiction, type Jurisdiction } from '../jurisdiction';
 import { bracketsToBands } from '../engine';
 import { ORDINARY_SOURCES, INVESTMENT_SOURCES, type JurisdictionResult, type TaxInput } from '../types';
-import { stateTablesFor } from './index';
+import { localityRulesFor, stateTablesFor, tablesForYear } from './index';
 import type { StateRules, StateYearTables } from './types';
 
 const amount = (n: number): number => (Number.isFinite(n) ? Math.max(0, n) : 0);
@@ -37,13 +37,34 @@ function stateJurisdiction(rules: StateRules, input: TaxInput, tables: StateYear
   };
 }
 
-/** Run the federal-classified income through one state's rules. */
+interface Computed {
+  result: JurisdictionResult;
+  tablesYear: number;
+}
+
+/**
+ * Run the federal-classified income through one state's rules, and through the chosen locality's
+ * rules when there is one. A locality taxes the state's income after the state's own deduction.
+ */
 export function computeState(
   rules: StateRules,
   input: TaxInput,
   federalIncome: ClassifiedIncome,
-): { result: JurisdictionResult; tablesYear: number } {
+): { state: Computed; local: Computed | null } {
   const tables = stateTablesFor(rules, input.taxYear);
-  const result = computeJurisdiction(stateJurisdiction(rules, input, tables), stateIncome(federalIncome, input, rules));
-  return { result, tablesYear: tables.year };
+  const income = stateIncome(federalIncome, input, rules);
+  const stateSide = stateJurisdiction(rules, input, tables);
+  const state = { result: computeJurisdiction(stateSide, income), tablesYear: tables.year };
+
+  const locality = localityRulesFor(rules, input.locality);
+  if (!locality) return { state, local: null };
+  const localTables = tablesForYear(locality.years, input.taxYear);
+  const localSide: Jurisdiction = {
+    key: locality.code,
+    ordinaryBands: bracketsToBands(localTables.ordinaryBrackets[input.filingStatus]),
+    deduction: stateSide.deduction,
+    capitalLossLimit: stateSide.capitalLossLimit,
+    surcharges: [],
+  };
+  return { state, local: { result: computeJurisdiction(localSide, income), tablesYear: localTables.year } };
 }

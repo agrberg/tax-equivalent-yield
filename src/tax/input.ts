@@ -1,6 +1,7 @@
 import { ALL_SOURCES, TAX_EXEMPT_SOURCES, allowsNegativeAmount, coerceDeduction, type TaxInput } from './types';
 import { isFilingStatus } from './filingStatus';
 import { isStateCode } from './states/codes';
+import { localityRulesFor, stateRulesFor } from './states';
 import { DEFAULT_TAX_YEAR, isSupportedTaxYear } from './years';
 
 /** The largest magnitude any income or deduction amount can take; larger values clamp to it. */
@@ -42,6 +43,9 @@ export function normalizeInput(input: TaxInput): TaxInput {
   }
   if (!isStateCode(normalized.state)) {
     normalized.state = null;
+  }
+  if (localityRulesFor(stateRulesFor(normalized.state), normalized.locality) === null) {
+    normalized.locality = null;
   }
   if (!isSupportedTaxYear(normalized.taxYear)) {
     normalized.taxYear = DEFAULT_TAX_YEAR;
