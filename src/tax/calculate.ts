@@ -16,7 +16,9 @@ export function calculateTax(inputRaw: TaxInput): TaxResult {
   const fed = computeJurisdiction(jurisdiction, income);
 
   const stateRules = stateRulesFor(inputRaw.state);
-  const state = stateRules ? computeState(stateRules, inputRaw, income) : null;
+  const computed = stateRules ? computeState(stateRules, inputRaw, income) : null;
+  const state = computed?.state ?? null;
+  const local = computed?.local ?? null;
 
   const surcharges = jurisdiction.surcharges.map((rule, i) => ({ rule, result: fed.surcharges[i] }));
 
@@ -32,7 +34,7 @@ export function calculateTax(inputRaw: TaxInput): TaxResult {
   const netShortTerm = Number.isFinite(inputRaw.shortTermGains) ? inputRaw.shortTermGains : 0;
   const netLongTerm = Number.isFinite(inputRaw.longTermGains) ? inputRaw.longTermGains : 0;
 
-  const totalTax = fed.tax + (state?.result.tax ?? 0);
+  const totalTax = fed.tax + (state?.result.tax ?? 0) + (local?.result.tax ?? 0);
 
   return {
     input: inputRaw,
@@ -52,6 +54,7 @@ export function calculateTax(inputRaw: TaxInput): TaxResult {
     },
     federal: fed,
     state: state?.result ?? null,
+    local: local?.result ?? null,
     stateTablesYear: state?.tablesYear ?? null,
     sourceBreakdown,
     totalTax,

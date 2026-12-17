@@ -32,6 +32,7 @@ export default function App() {
   const [filingStatus, setFilingStatus] = useState<FilingStatus>('single');
   const [taxYear, setTaxYear] = useState(2025);
   const [state, setState] = useState<StateCode | null>(null);
+  const [locality, setLocality] = useState<string | null>(null);
   const [wages, setWages] = useState('100000');
   const [holding, setHolding] = useState('10000');
   const [anchorKind, setAnchorKind] = useState<ProductKind>('inStateMuni');
@@ -42,6 +43,7 @@ export default function App() {
       filingStatus,
       taxYear,
       state,
+      locality,
       deduction: null,
       wages: parseNumber(wages),
       retirementIncome: 0,
@@ -62,9 +64,11 @@ export default function App() {
         anchor: { kind: anchorKind, yield: parseNumber(anchorYield) / 100 },
       }),
     };
-  }, [filingStatus, taxYear, state, wages, holding, anchorKind, anchorYield]);
+  }, [filingStatus, taxYear, state, locality, wages, holding, anchorKind, anchorYield]);
 
   /** Make a row's product the one you are looking at. Its yield becomes the typed yield, so no other row moves. */
+  const localities = state ? STATES[state].localities : undefined;
+
   const selectProduct = (row: EquivalentYield) => {
     setAnchorKind(row.kind);
     setAnchorYield(String(+(row.yield * 100).toFixed(4)));
@@ -121,7 +125,10 @@ export default function App() {
               id="state"
               className={selectClass}
               value={state ?? ''}
-              onChange={(e) => setState(isStateCode(e.target.value) ? e.target.value : null)}
+              onChange={(e) => {
+                setState(isStateCode(e.target.value) ? e.target.value : null);
+                setLocality(null);
+              }}
             >
               <option value="">None (federal tax only)</option>
               {STATE_CODES.map((code) => (
@@ -131,6 +138,24 @@ export default function App() {
               ))}
             </select>
           </div>
+          {localities && (
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="locality">Local tax</Label>
+              <select
+                id="locality"
+                className={selectClass}
+                value={locality ?? ''}
+                onChange={(e) => setLocality(e.target.value || null)}
+              >
+                <option value="">None</option>
+                {Object.values(localities).map((place) => (
+                  <option key={place.code} value={place.code}>
+                    {place.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
           <div className="flex flex-col gap-2">
             <Label htmlFor="wages">Wages ($)</Label>
             <Input id="wages" inputMode="decimal" value={wages} onChange={(e) => setWages(e.target.value)} />
@@ -183,12 +208,13 @@ export default function App() {
         <CardContent className="overflow-x-auto">
           <table className="w-full min-w-[40rem] table-fixed text-sm">
             <colgroup>
-              <col className="w-[30%]" />
-              <col className="w-[14%]" />
-              <col className="w-[15%]" />
-              <col className="w-[15%]" />
+              <col className="w-[26%]" />
+              <col className="w-[12%]" />
               <col className="w-[13%]" />
               <col className="w-[13%]" />
+              <col className="w-[13%]" />
+              <col className="w-[11%]" />
+              <col className="w-[12%]" />
             </colgroup>
             <thead>
               <tr className="border-b text-left text-muted-foreground">
@@ -196,6 +222,7 @@ export default function App() {
                 <th className="py-2 pr-4 text-right font-medium">Yield needed</th>
                 <th className="py-2 pr-4 text-right font-medium">Federal tax</th>
                 <th className="py-2 pr-4 text-right font-medium">State tax</th>
+                <th className="py-2 pr-4 text-right font-medium">Local tax</th>
                 <th className="py-2 pr-4 text-right font-medium">Total tax rate</th>
                 <th className="py-2 pr-3 text-right font-medium">After-tax yield</th>
               </tr>
@@ -236,6 +263,18 @@ export default function App() {
                           {formatCurrency(row.stateTax)}
                           <span className="block text-xs text-muted-foreground">
                             {formatPercent(row.stateTaxRate, 1)}
+                          </span>
+                        </>
+                      ) : (
+                        '—'
+                      )}
+                    </td>
+                    <td className="py-2 pr-4 text-right tabular-nums" data-testid="local-tax">
+                      {locality ? (
+                        <>
+                          {formatCurrency(row.localTax)}
+                          <span className="block text-xs text-muted-foreground">
+                            {formatPercent(row.localTaxRate, 1)}
                           </span>
                         </>
                       ) : (

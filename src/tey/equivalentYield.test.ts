@@ -189,3 +189,37 @@ describe('equivalentYields splits tax by jurisdiction', () => {
     noState.forEach((r) => expect(r.stateTax).toBe(0));
   });
 });
+
+describe('equivalentYields with a locality', () => {
+  const newYorker = makeInput({ taxYear: 2025, wages: 100_000, state: 'NY', locality: 'NYC' });
+  const rows = equivalentYields({ profile: newYorker, holding: 10_000, anchor: { kind: 'inStateMuni', yield: 0.03 } });
+  const rowOf = (kind: ProductKind) => rows.find((r) => r.kind === kind)!;
+
+  it('splits tax three ways that add up to the total', () => {
+    rows.forEach((r) => expect(r.federalTax + r.stateTax + r.localTax).toBeCloseTo(r.taxOnInterest, 8));
+  });
+
+  it('charges an out-of-state muni state and city tax but no federal tax', () => {
+    const muni = rowOf('outOfStateMuni');
+    expect(muni.federalTax).toBe(0);
+    expect(muni.stateTax).toBeGreaterThan(0);
+    expect(muni.localTax).toBeGreaterThan(0);
+  });
+
+  it('charges a Treasury federal tax only', () => {
+    const treasury = rowOf('treasury');
+    expect(treasury.stateTax).toBe(0);
+    expect(treasury.localTax).toBe(0);
+    expect(treasury.federalTax).toBeGreaterThan(0);
+  });
+
+  it('needs a higher corporate yield than the same filer outside the city', () => {
+    const outsideCity = equivalentYields({
+      profile: { ...newYorker, locality: null },
+      holding: 10_000,
+      anchor: { kind: 'inStateMuni', yield: 0.03 },
+    });
+    expect(yieldOf(rows, 'corporate')).toBeGreaterThan(yieldOf(outsideCity, 'corporate'));
+    outsideCity.forEach((r) => expect(r.localTax).toBe(0));
+  });
+});

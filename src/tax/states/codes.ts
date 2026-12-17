@@ -1,5 +1,5 @@
 /** States with a rules file. Add a state's code here and register its rules in `./index.ts`. */
-export const STATE_CODES = ['CA'] as const;
+export const STATE_CODES = ['CA', 'NY'] as const;
 
 export type StateCode = (typeof STATE_CODES)[number];
 

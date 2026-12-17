@@ -39,10 +39,12 @@ export interface EquivalentYield {
   taxOnInterest: number;
   federalTax: number;
   stateTax: number;
+  localTax: number;
   /** Each tax as a share of the interest: the blended rate over the whole holding. */
   blendedTaxRate: number;
   federalTaxRate: number;
   stateTaxRate: number;
+  localTaxRate: number;
   afterTaxYield: number;
 }
 
@@ -56,11 +58,12 @@ const toBondYield = (product: Product): number =>
 interface TaxBySource {
   federal: number;
   state: number;
+  local: number;
 }
 
 const taxBySource = (input: TaxInput): TaxBySource => {
   const result = calculateTax(input);
-  return { federal: result.federal.tax, state: result.state?.tax ?? 0 };
+  return { federal: result.federal.tax, state: result.state?.tax ?? 0, local: result.local?.tax ?? 0 };
 };
 
 const withInterest = (profile: TaxInput, kind: ProductKind, interest: number): TaxInput => ({
@@ -75,10 +78,14 @@ const withInterest = (profile: TaxInput, kind: ProductKind, interest: number): T
 function taxOnInterest(profile: TaxInput, kind: ProductKind, interest: number): TaxBySource {
   const after = taxBySource(withInterest(profile, kind, interest));
   const before = taxBySource(profile);
-  return { federal: after.federal - before.federal, state: after.state - before.state };
+  return {
+    federal: after.federal - before.federal,
+    state: after.state - before.state,
+    local: after.local - before.local,
+  };
 }
 
-const totalOf = (tax: TaxBySource): number => tax.federal + tax.state;
+const totalOf = (tax: TaxBySource): number => tax.federal + tax.state + tax.local;
 
 /**
  * The bond yield at which `kind` leaves `targetAfterTax` dollars after tax. After-tax dollars rise
@@ -122,9 +129,11 @@ export function equivalentYields({ profile, holding, anchor }: YieldComparisonIn
       taxOnInterest: total,
       federalTax: tax.federal,
       stateTax: tax.state,
+      localTax: tax.local,
       blendedTaxRate: rateOf(total),
       federalTaxRate: rateOf(tax.federal),
       stateTaxRate: rateOf(tax.state),
+      localTaxRate: rateOf(tax.local),
       afterTaxYield: (interest - total) / size,
     };
   });
