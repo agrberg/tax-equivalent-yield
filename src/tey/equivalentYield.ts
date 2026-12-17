@@ -35,15 +35,16 @@ export interface YieldComparisonInput {
 export interface EquivalentYield {
   kind: ProductKind;
   yield: number;
-  /** Tax the holding's interest adds, in dollars. */
+  /** Tax the holding's interest adds, in dollars, in total and by jurisdiction. */
   taxOnInterest: number;
-  /** `taxOnInterest` as a share of the interest: the blended rate over the whole holding. */
+  federalTax: number;
+  stateTax: number;
+  /** Each tax as a share of the interest: the blended rate over the whole holding. */
   blendedTaxRate: number;
+  federalTaxRate: number;
+  stateTaxRate: number;
   afterTaxYield: number;
 }
-
-/** The one place that totals tax, so a state jurisdiction joins the sum here. */
-const totalTax = (input: TaxInput): number => calculateTax(input).totalTax;
 
 /** A CD's compounded yield and the matching bond yield (two semiannual coupons a year). */
 const cdYieldFromBond = (bondYield: number): number => (1 + bondYield / 2) ** 2 - 1;
@@ -51,6 +52,16 @@ const bondYieldFromCd = (cdYield: number): number => 2 * (Math.sqrt(1 + cdYield)
 
 const toBondYield = (product: Product): number =>
   product.kind === 'cd' ? bondYieldFromCd(product.yield) : product.yield;
+
+interface TaxBySource {
+  federal: number;
+  state: number;
+}
+
+const taxBySource = (input: TaxInput): TaxBySource => {
+  const result = calculateTax(input);
+  return { federal: result.federal.tax, state: result.state?.tax ?? 0 };
+};
 
 const withInterest = (profile: TaxInput, kind: ProductKind, interest: number): TaxInput => ({
   ...profile,
@@ -61,9 +72,13 @@ const withInterest = (profile: TaxInput, kind: ProductKind, interest: number): T
  * Tax the extra interest adds, measured by totalling the whole return with and without it, so
  * brackets, NIIT, and surcharges all count. A product the tax code exempts adds exactly 0.
  */
-function taxOnInterest(profile: TaxInput, kind: ProductKind, interest: number): number {
-  return totalTax(withInterest(profile, kind, interest)) - totalTax(profile);
+function taxOnInterest(profile: TaxInput, kind: ProductKind, interest: number): TaxBySource {
+  const after = taxBySource(withInterest(profile, kind, interest));
+  const before = taxBySource(profile);
+  return { federal: after.federal - before.federal, state: after.state - before.state };
 }
+
+const totalOf = (tax: TaxBySource): number => tax.federal + tax.state;
 
 /**
  * The bond yield at which `kind` leaves `targetAfterTax` dollars after tax. After-tax dollars rise
@@ -73,7 +88,7 @@ function taxOnInterest(profile: TaxInput, kind: ProductKind, interest: number): 
 function solveYield(profile: TaxInput, kind: ProductKind, holding: number, targetAfterTax: number): number {
   const afterTax = (bondYield: number) => {
     const interest = bondYield * holding;
-    return interest - taxOnInterest(profile, kind, interest);
+    return interest - totalOf(taxOnInterest(profile, kind, interest));
   };
   let low = 0;
   let high = MAX_SOLVED_YIELD;
@@ -92,19 +107,25 @@ function solveYield(profile: TaxInput, kind: ProductKind, holding: number, targe
 export function equivalentYields({ profile, holding, anchor }: YieldComparisonInput): EquivalentYield[] {
   const size = Math.max(holding, MIN_HOLDING);
   const anchorInterest = toBondYield(anchor) * size;
-  const targetAfterTax = anchorInterest - taxOnInterest(profile, anchor.kind, anchorInterest);
+  const targetAfterTax = anchorInterest - totalOf(taxOnInterest(profile, anchor.kind, anchorInterest));
 
   return PRODUCT_KINDS.map((kind) => {
     const bondYield = kind === anchor.kind ? toBondYield(anchor) : solveYield(profile, kind, size, targetAfterTax);
     const interest = bondYield * size;
     const tax = taxOnInterest(profile, kind, interest);
+    const total = totalOf(tax);
+    const rateOf = (dollars: number) => (interest > 0 ? dollars / interest : 0);
     const quoted = kind === 'cd' ? cdYieldFromBond(bondYield) : bondYield;
     return {
       kind,
       yield: kind === anchor.kind ? anchor.yield : quoted,
-      taxOnInterest: tax,
-      blendedTaxRate: interest > 0 ? tax / interest : 0,
-      afterTaxYield: (interest - tax) / size,
+      taxOnInterest: total,
+      federalTax: tax.federal,
+      stateTax: tax.state,
+      blendedTaxRate: rateOf(total),
+      federalTaxRate: rateOf(tax.federal),
+      stateTaxRate: rateOf(tax.state),
+      afterTaxYield: (interest - total) / size,
     };
   });
 }

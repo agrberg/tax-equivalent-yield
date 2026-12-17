@@ -9,7 +9,7 @@ import { normalizeInput } from '@/tax/input';
 import type { FilingStatus, TaxInput } from '@/tax/types';
 import { AVAILABLE_YEARS } from '@/tax/years';
 import { STATE_CODES, STATES, isStateCode, type StateCode } from '@/tax/states';
-import { equivalentYields, PRODUCT_KINDS, type ProductKind } from '@/tey/equivalentYield';
+import { equivalentYields, PRODUCT_KINDS, type EquivalentYield, type ProductKind } from '@/tey/equivalentYield';
 
 const PRODUCT_LABELS: Record<ProductKind, string> = {
   inStateMuni: 'In-state municipal bond',
@@ -32,8 +32,8 @@ export default function App() {
   const [filingStatus, setFilingStatus] = useState<FilingStatus>('single');
   const [taxYear, setTaxYear] = useState(2025);
   const [state, setState] = useState<StateCode | null>(null);
-  const [wages, setWages] = useState('250000');
-  const [holding, setHolding] = useState('1000000');
+  const [wages, setWages] = useState('100000');
+  const [holding, setHolding] = useState('10000');
   const [anchorKind, setAnchorKind] = useState<ProductKind>('inStateMuni');
   const [anchorYield, setAnchorYield] = useState('3.5');
 
@@ -63,6 +63,12 @@ export default function App() {
       }),
     };
   }, [filingStatus, taxYear, state, wages, holding, anchorKind, anchorYield]);
+
+  /** Make a row's product the one you are looking at. Its yield becomes the typed yield, so no other row moves. */
+  const selectProduct = (row: EquivalentYield) => {
+    setAnchorKind(row.kind);
+    setAnchorYield(String(+(row.yield * 100).toFixed(4)));
+  };
 
   return (
     <main className="mx-auto flex max-w-4xl flex-col gap-6 p-6">
@@ -171,39 +177,77 @@ export default function App() {
         <CardHeader>
           <CardTitle>Equivalent yields</CardTitle>
           <CardDescription>
-            Each row is the yield that leaves the same dollars after federal tax as your product.
+            Each row is the yield that leaves the same dollars after tax as the selected product. Click a row to select
+            it.
           </CardDescription>
         </CardHeader>
         <CardContent className="overflow-x-auto">
-          <table className="w-full text-sm">
+          <table className="w-full min-w-[40rem] table-fixed text-sm">
+            <colgroup>
+              <col className="w-[30%]" />
+              <col className="w-[14%]" />
+              <col className="w-[15%]" />
+              <col className="w-[15%]" />
+              <col className="w-[13%]" />
+              <col className="w-[13%]" />
+            </colgroup>
             <thead>
               <tr className="border-b text-left text-muted-foreground">
                 <th className="py-2 pr-4 font-medium">Product</th>
                 <th className="py-2 pr-4 text-right font-medium">Yield needed</th>
-                <th className="py-2 pr-4 text-right font-medium">Tax on interest</th>
-                <th className="py-2 pr-4 text-right font-medium">Blended tax rate</th>
+                <th className="py-2 pr-4 text-right font-medium">Federal tax</th>
+                <th className="py-2 pr-4 text-right font-medium">State tax</th>
+                <th className="py-2 pr-4 text-right font-medium">Total tax rate</th>
                 <th className="py-2 text-right font-medium">After-tax yield</th>
               </tr>
             </thead>
             <tbody>
-              {rows.map((row) => (
-                <tr key={row.kind} className={row.kind === anchorKind ? 'bg-muted/50' : undefined}>
-                  <td className="py-2 pr-4">
-                    {PRODUCT_LABELS[row.kind]}
-                    {row.kind === anchorKind && (
-                      <span className="ml-2 rounded bg-primary px-1.5 py-0.5 text-xs text-primary-foreground">
-                        Your product
+              {rows.map((row) => {
+                const selected = row.kind === anchorKind;
+                return (
+                  <tr
+                    key={row.kind}
+                    onClick={() => selectProduct(row)}
+                    className={`cursor-pointer ${selected ? 'bg-primary/10' : 'odd:bg-muted/40 hover:bg-muted/70'}`}
+                  >
+                    <td className="py-2 pl-2 pr-4">
+                      <label className="flex cursor-pointer items-center gap-2">
+                        <input
+                          type="radio"
+                          name="product"
+                          aria-label={PRODUCT_LABELS[row.kind]}
+                          checked={selected}
+                          onChange={() => selectProduct(row)}
+                        />
+                        <span className={selected ? 'font-medium' : undefined}>{PRODUCT_LABELS[row.kind]}</span>
+                      </label>
+                    </td>
+                    <td className="py-2 pr-4 text-right font-medium tabular-nums" data-testid="yield">
+                      {formatPercent(row.yield, 2)}
+                    </td>
+                    <td className="py-2 pr-4 text-right tabular-nums" data-testid="federal-tax">
+                      {formatCurrency(row.federalTax)}
+                      <span className="block text-xs text-muted-foreground">
+                        {formatPercent(row.federalTaxRate, 1)}
                       </span>
-                    )}
-                  </td>
-                  <td className="py-2 pr-4 text-right font-medium tabular-nums" data-testid="yield">
-                    {formatPercent(row.yield, 2)}
-                  </td>
-                  <td className="py-2 pr-4 text-right tabular-nums">{formatCurrency(row.taxOnInterest)}</td>
-                  <td className="py-2 pr-4 text-right tabular-nums">{formatPercent(row.blendedTaxRate, 1)}</td>
-                  <td className="py-2 text-right tabular-nums">{formatPercent(row.afterTaxYield, 2)}</td>
-                </tr>
-              ))}
+                    </td>
+                    <td className="py-2 pr-4 text-right tabular-nums" data-testid="state-tax">
+                      {state ? (
+                        <>
+                          {formatCurrency(row.stateTax)}
+                          <span className="block text-xs text-muted-foreground">
+                            {formatPercent(row.stateTaxRate, 1)}
+                          </span>
+                        </>
+                      ) : (
+                        '—'
+                      )}
+                    </td>
+                    <td className="py-2 pr-4 text-right tabular-nums">{formatPercent(row.blendedTaxRate, 1)}</td>
+                    <td className="py-2 text-right tabular-nums">{formatPercent(row.afterTaxYield, 2)}</td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </CardContent>
