@@ -1,5 +1,6 @@
 import { CALIFORNIA } from './california';
 import { ILLINOIS } from './illinois';
+import { ALASKA, FLORIDA, NEVADA, SOUTH_DAKOTA, TENNESSEE, TEXAS, WASHINGTON, WYOMING } from './no-income-tax';
 import { MARYLAND } from './maryland';
 import { MINNESOTA } from './minnesota';
 import { NEW_JERSEY } from './new-jersey';
@@ -14,15 +15,23 @@ export { STATE_CODES, isStateCode, type StateCode } from './codes';
 export type { LocalityRules, StateRules, StateYearTables } from './types';
 
 export const STATES: Record<StateCode, StateRules> = {
+  AK: ALASKA,
   CA: CALIFORNIA,
+  FL: FLORIDA,
   IL: ILLINOIS,
   MD: MARYLAND,
   MN: MINNESOTA,
   NJ: NEW_JERSEY,
+  NV: NEVADA,
   NY: NEW_YORK,
   OR: OREGON,
   PA: PENNSYLVANIA,
+  SD: SOUTH_DAKOTA,
+  TN: TENNESSEE,
+  TX: TEXAS,
   VA: VIRGINIA,
+  WA: WASHINGTON,
+  WY: WYOMING,
 };
 
 export const stateRulesFor = (code: string | null | undefined): StateRules | null =>
