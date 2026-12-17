@@ -37,3 +37,32 @@ describe('App', () => {
     expect(within(rowFor('corporate bond')).queryByText(/your product/i)).toBeNull();
   });
 });
+
+describe('App with a state', () => {
+  const yieldText = (name: string) => within(rowFor(name)).getByTestId('yield').textContent;
+
+  it('prices the two municipal rows the same with no state', () => {
+    render(<App />);
+    expect(yieldText('out-of-state municipal')).toBe(yieldText('in-state municipal'));
+  });
+
+  it('prices an out-of-state municipal bond above an in-state one for a Californian', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.selectOptions(screen.getByLabelText(/state of residence/i), 'CA');
+    expect(parseFloat(yieldText('out-of-state municipal')!)).toBeGreaterThan(
+      parseFloat(yieldText('in-state municipal')!),
+    );
+  });
+});
+
+describe('App state tables note', () => {
+  it('says which year of state tables is used when the chosen year is not published', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.selectOptions(screen.getByLabelText(/state of residence/i), 'CA');
+    expect(screen.queryByRole('note')).toBeNull();
+    await user.selectOptions(screen.getByLabelText(/tax year/i), '2026');
+    expect(screen.getByRole('note')).toHaveTextContent(/2025 tables are used/);
+  });
+});
