@@ -151,4 +151,14 @@ describe('App locality', () => {
     await user.selectOptions(screen.getByLabelText(/state of residence/i), 'NY');
     expect(screen.getByLabelText(/local tax/i)).toHaveValue('');
   });
+  it('applies a typed city or school tax rate to taxable interest only', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    expect(within(rowFor('corporate bond')).getByTestId('local-tax').textContent).toBe('—');
+    await user.type(screen.getByLabelText(/city or school tax rate/i), '3.74');
+    expect(within(rowFor('corporate bond')).getByTestId('local-tax').textContent).toMatch(/^\$[1-9]/);
+    expect(within(rowFor('out-of-state municipal')).getByTestId('local-tax').textContent).toMatch(/^\$[1-9]/);
+    expect(within(rowFor('treasury')).getByTestId('local-tax').textContent).toMatch(/^\$0/);
+    expect(within(rowFor('in-state municipal')).getByTestId('local-tax').textContent).toMatch(/^\$0/);
+  });
 });

@@ -33,6 +33,7 @@ export default function App() {
   const [taxYear, setTaxYear] = useState(2025);
   const [state, setState] = useState<StateCode | null>(null);
   const [locality, setLocality] = useState<string | null>(null);
+  const [localRate, setLocalRate] = useState('');
   const [wages, setWages] = useState('100000');
   const [holding, setHolding] = useState('10000');
   const [anchorKind, setAnchorKind] = useState<ProductKind>('inStateMuni');
@@ -44,6 +45,7 @@ export default function App() {
       taxYear,
       state,
       locality,
+      localRate: parseNumber(localRate) / 100,
       deduction: null,
       wages: parseNumber(wages),
       retirementIncome: 0,
@@ -64,7 +66,7 @@ export default function App() {
         anchor: { kind: anchorKind, yield: parseNumber(anchorYield) / 100 },
       }),
     };
-  }, [filingStatus, taxYear, state, locality, wages, holding, anchorKind, anchorYield]);
+  }, [filingStatus, taxYear, state, locality, localRate, wages, holding, anchorKind, anchorYield]);
 
   /** Make a row's product the one you are looking at. Its yield becomes the typed yield, so no other row moves. */
   const localities = state ? STATES[state].localities : undefined;
@@ -156,6 +158,21 @@ export default function App() {
               </select>
             </div>
           )}
+          <div className="flex flex-col gap-2">
+            <Label htmlFor="local-rate">City or school tax rate (%)</Label>
+            <Input
+              id="local-rate"
+              inputMode="decimal"
+              placeholder="0"
+              value={localRate}
+              onChange={(e) => setLocalRate(e.target.value)}
+              aria-describedby="local-rate-hint"
+            />
+            <p id="local-rate-hint" className="text-xs text-muted-foreground">
+              Applies to taxable interest, dividends, and gains, not wages. Philadelphia residents: 3.74% (2025) applies
+              to some interest. Check whether your bond qualifies.
+            </p>
+          </div>
           <div className="flex flex-col gap-2">
             <Label htmlFor="wages">Wages ($)</Label>
             <Input id="wages" inputMode="decimal" value={wages} onChange={(e) => setWages(e.target.value)} />
@@ -270,7 +287,7 @@ export default function App() {
                       )}
                     </td>
                     <td className="py-2 pr-4 text-right tabular-nums" data-testid="local-tax">
-                      {locality ? (
+                      {locality || parseNumber(localRate) > 0 ? (
                         <>
                           {formatCurrency(row.localTax)}
                           <span className="block text-xs text-muted-foreground">
