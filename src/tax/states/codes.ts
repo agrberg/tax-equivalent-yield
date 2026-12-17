@@ -7,6 +7,7 @@ export const STATE_CODES = [
   'MA',
   'MD',
   'MN',
+  'NH',
   'NJ',
   'NV',
   'NY',

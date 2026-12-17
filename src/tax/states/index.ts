@@ -4,6 +4,7 @@ import { ALASKA, FLORIDA, NEVADA, SOUTH_DAKOTA, TENNESSEE, TEXAS, WASHINGTON, WY
 import { MASSACHUSETTS } from './massachusetts';
 import { MARYLAND } from './maryland';
 import { MINNESOTA } from './minnesota';
+import { NEW_HAMPSHIRE } from './new-hampshire';
 import { NEW_JERSEY } from './new-jersey';
 import { NEW_YORK } from './new-york';
 import { OREGON } from './oregon';
@@ -23,6 +24,7 @@ export const STATES: Record<StateCode, StateRules> = {
   MA: MASSACHUSETTS,
   MD: MARYLAND,
   MN: MINNESOTA,
+  NH: NEW_HAMPSHIRE,
   NJ: NEW_JERSEY,
   NV: NEVADA,
   NY: NEW_YORK,
