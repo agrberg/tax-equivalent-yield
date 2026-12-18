@@ -14,7 +14,7 @@ See `README.md`. Run `npm run format:check`, `npm run lint`, `npm test`, and `np
 
 Frontend-only SPA. No backend, no API, no network calls. `src/tax/` is a pure TypeScript engine with no React and no DOM. It was copied from `agrberg/tax-visualizer`; the same conventions apply (newest-first effective dating, one input sanitizer in `src/tax/input.ts`, tests through public entry points, named regex constants).
 
-Planned layout: `src/tax/states/` for state jurisdictions, `src/tey/` for the yield solver. See the design doc in `docs/superpowers/specs/`.
+Layout: `src/tax/states/` holds one file per state plus the shared framework. `src/tey/` holds the yield solver. `src/formState.ts` holds the form model and the URL hash codec. See README.md for the state list and the known limits.
 
 ## Git worktrees
 
