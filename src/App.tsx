@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -9,6 +10,7 @@ import { normalizeInput } from '@/tax/input';
 import type { FilingStatus, TaxInput } from '@/tax/types';
 import { AVAILABLE_YEARS } from '@/tax/years';
 import { STATE_CODES, STATES, isStateCode, type StateCode } from '@/tax/states';
+import { DEFAULT_FORM, encodeForm, parseAmount, parseFormHash, profileWages, type FormState } from '@/formState';
 import { equivalentYields, PRODUCT_KINDS, type EquivalentYield, type ProductKind } from '@/tey/equivalentYield';
 
 const PRODUCT_LABELS: Record<ProductKind, string> = {
@@ -22,22 +24,19 @@ const PRODUCT_LABELS: Record<ProductKind, string> = {
 const selectClass =
   'h-9 w-full rounded-md border border-input bg-transparent px-3 text-base shadow-xs md:text-sm dark:bg-input/30';
 
-/** Reads a typed amount; anything that is not a number counts as 0 so a cleared field never breaks the page. */
-const parseNumber = (text: string): number => {
-  const value = Number(text.replace(/[^0-9.]/g, ''));
-  return Number.isFinite(value) ? value : 0;
-};
-
 export default function App() {
-  const [filingStatus, setFilingStatus] = useState<FilingStatus>('single');
-  const [taxYear, setTaxYear] = useState(2025);
-  const [state, setState] = useState<StateCode | null>(null);
-  const [locality, setLocality] = useState<string | null>(null);
-  const [localRate, setLocalRate] = useState('');
-  const [wages, setWages] = useState('100000');
-  const [holding, setHolding] = useState('10000');
-  const [anchorKind, setAnchorKind] = useState<ProductKind>('inStateMuni');
-  const [anchorYield, setAnchorYield] = useState('3.5');
+  const [initial] = useState<FormState>(() => parseFormHash(window.location.hash) ?? DEFAULT_FORM);
+  const [filingStatus, setFilingStatus] = useState<FilingStatus>(initial.filingStatus);
+  const [taxYear, setTaxYear] = useState(initial.taxYear);
+  const [state, setState] = useState<StateCode | null>(initial.state);
+  const [locality, setLocality] = useState<string | null>(initial.locality);
+  const [localRate, setLocalRate] = useState(initial.localRate);
+  const [wages, setWages] = useState(initial.wages);
+  const [holding, setHolding] = useState(initial.holding);
+  const [anchorKind, setAnchorKind] = useState<ProductKind>(initial.anchorKind);
+  const [anchorYield, setAnchorYield] = useState(initial.anchorYield);
+  const [highestRates, setHighestRates] = useState(initial.highestRates);
+  const [linkCopied, setLinkCopied] = useState(false);
 
   const { rows, stateTablesYear } = useMemo(() => {
     const profile: TaxInput = normalizeInput({
@@ -45,9 +44,9 @@ export default function App() {
       taxYear,
       state,
       locality,
-      localRate: parseNumber(localRate) / 100,
+      localRate: parseAmount(localRate) / 100,
       deduction: null,
-      wages: parseNumber(wages),
+      wages: profileWages({ ...DEFAULT_FORM, wages, highestRates }),
       retirementIncome: 0,
       interest: 0,
       treasuryInterest: 0,
@@ -62,14 +61,32 @@ export default function App() {
       stateTablesYear: calculateTax(profile).stateTablesYear,
       rows: equivalentYields({
         profile,
-        holding: parseNumber(holding),
-        anchor: { kind: anchorKind, yield: parseNumber(anchorYield) / 100 },
+        holding: parseAmount(holding),
+        anchor: { kind: anchorKind, yield: parseAmount(anchorYield) / 100 },
       }),
     };
-  }, [filingStatus, taxYear, state, locality, localRate, wages, holding, anchorKind, anchorYield]);
+  }, [filingStatus, taxYear, state, locality, localRate, wages, highestRates, holding, anchorKind, anchorYield]);
 
   /** Make a row's product the one you are looking at. Its yield becomes the typed yield, so no other row moves. */
   const localities = state ? STATES[state].localities : undefined;
+
+  const copyLink = async () => {
+    const form: FormState = {
+      filingStatus,
+      taxYear,
+      state,
+      locality,
+      localRate,
+      wages,
+      holding,
+      anchorKind,
+      anchorYield,
+      highestRates,
+    };
+    const link = `${window.location.origin}${window.location.pathname}#${encodeForm(form)}`;
+    await navigator.clipboard.writeText(link);
+    setLinkCopied(true);
+  };
 
   const selectProduct = (row: EquivalentYield) => {
     setAnchorKind(row.kind);
@@ -175,7 +192,17 @@ export default function App() {
           </div>
           <div className="flex flex-col gap-2">
             <Label htmlFor="wages">Wages ($)</Label>
-            <Input id="wages" inputMode="decimal" value={wages} onChange={(e) => setWages(e.target.value)} />
+            <Input
+              id="wages"
+              inputMode="decimal"
+              value={wages}
+              disabled={highestRates}
+              onChange={(e) => setWages(e.target.value)}
+            />
+            <label className="flex items-center gap-2 text-sm">
+              <input type="checkbox" checked={highestRates} onChange={(e) => setHighestRates(e.target.checked)} />
+              Use the highest rates (assumes $10,000,000 of wages)
+            </label>
           </div>
           <div className="flex flex-col gap-2">
             <Label htmlFor="holding">Amount invested ($)</Label>
@@ -204,6 +231,20 @@ export default function App() {
               value={anchorYield}
               onChange={(e) => setAnchorYield(e.target.value)}
             />
+          </div>
+          <div className="flex items-end">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => {
+                void copyLink();
+              }}
+            >
+              Copy link
+            </Button>
+            <span role="status" className="ml-3 text-sm text-muted-foreground">
+              {linkCopied ? 'Link copied' : ''}
+            </span>
           </div>
         </CardContent>
       </Card>
@@ -287,7 +328,7 @@ export default function App() {
                       )}
                     </td>
                     <td className="py-2 pr-4 text-right tabular-nums" data-testid="local-tax">
-                      {locality || parseNumber(localRate) > 0 ? (
+                      {locality || parseAmount(localRate) > 0 ? (
                         <>
                           {formatCurrency(row.localTax)}
                           <span className="block text-xs text-muted-foreground">
@@ -307,6 +348,22 @@ export default function App() {
           </table>
         </CardContent>
       </Card>
+
+      <section aria-labelledby="limits-heading" className="text-sm text-muted-foreground">
+        <h2 id="limits-heading" className="text-base font-medium text-foreground">
+          What this does not model
+        </h2>
+        <ul className="mt-2 list-disc space-y-1 pl-5">
+          <li>Bond prices, calls, and sales. Each product pays its yield and returns principal at maturity.</li>
+          <li>The federal alternative minimum tax, which can tax interest on some private-activity municipal bonds.</li>
+          <li>Municipal interest that raises the tax on Social Security benefits or Medicare premiums.</li>
+          <li>Tax credits and itemized deductions. State and federal tax use the standard deduction.</li>
+          <li>
+            Local taxes beyond New York City and Maryland counties. Use the city or school tax rate box for others.
+          </li>
+        </ul>
+        <p className="mt-2">This is not tax advice. Check the result against your own return.</p>
+      </section>
     </main>
   );
 }
