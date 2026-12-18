@@ -15,6 +15,7 @@ Everything runs in the browser. There is no backend and no network call.
 - Click a row to make that product the one you enter a yield for.
 - "Use the highest rates" assumes $10,000,000 of wages.
 - "Copy link" writes the form to the URL hash. Opening that link fills the form.
+- Saved scenarios keep named forms in this browser (`localStorage`). You can save, load, update, rename, and delete them.
 
 ## How a rate is computed
 
@@ -49,14 +50,15 @@ Citations that are not checked against a primary source: AK, NV, SD, TN, TX, WA,
 
 ## Where things live
 
-| Path               | Role                                                                                                                       |
-| ------------------ | -------------------------------------------------------------------------------------------------------------------------- |
-| `src/tax/`         | Tax engine. No React, no DOM.                                                                                              |
-| `src/tax/states/`  | One file per state, plus the shared framework (`types.ts`, `compute.ts`, `ladder.ts`) and the state registry (`index.ts`). |
-| `src/tax/years/`   | Federal tables and the citation rules (`README.md`).                                                                       |
-| `src/tey/`         | The yield solver.                                                                                                          |
-| `src/formState.ts` | The form model and the URL hash codec.                                                                                     |
-| `src/App.tsx`      | The form and the comparison table.                                                                                         |
+| Path                                 | Role                                                                                                                       |
+| ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------- |
+| `src/tax/`                           | Tax engine. No React, no DOM.                                                                                              |
+| `src/tax/states/`                    | One file per state, plus the shared framework (`types.ts`, `compute.ts`, `ladder.ts`) and the state registry (`index.ts`). |
+| `src/tax/years/`                     | Federal tables and the citation rules (`README.md`).                                                                       |
+| `src/tey/`                           | The yield solver.                                                                                                          |
+| `src/formState.ts`                   | The form model and the URL hash codec.                                                                                     |
+| `src/scenarios.ts`, `src/storage.ts` | Named scenarios and their `localStorage` persistence.                                                                      |
+| `src/App.tsx`                        | The form and the comparison table.                                                                                         |
 
 ## Origin
 

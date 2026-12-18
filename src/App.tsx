@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { ScenarioManager } from '@/components/ScenarioManager';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { FILING_STATUS_LABELS, FILING_STATUSES } from '@/tax/filingStatus';
 import { formatCurrency, formatPercent } from '@/tax/format';
@@ -37,6 +38,7 @@ export default function App() {
   const [anchorYield, setAnchorYield] = useState(initial.anchorYield);
   const [highestRates, setHighestRates] = useState(initial.highestRates);
   const [linkCopied, setLinkCopied] = useState(false);
+  const [selectedScenario, setSelectedScenario] = useState<string | null>(null);
 
   const { rows, stateTablesYear } = useMemo(() => {
     const profile: TaxInput = normalizeInput({
@@ -70,19 +72,33 @@ export default function App() {
   /** Make a row's product the one you are looking at. Its yield becomes the typed yield, so no other row moves. */
   const localities = state ? STATES[state].localities : undefined;
 
+  const form: FormState = {
+    filingStatus,
+    taxYear,
+    state,
+    locality,
+    localRate,
+    wages,
+    holding,
+    anchorKind,
+    anchorYield,
+    highestRates,
+  };
+
+  const loadForm = (next: FormState) => {
+    setFilingStatus(next.filingStatus);
+    setTaxYear(next.taxYear);
+    setState(next.state);
+    setLocality(next.locality);
+    setLocalRate(next.localRate);
+    setWages(next.wages);
+    setHolding(next.holding);
+    setAnchorKind(next.anchorKind);
+    setAnchorYield(next.anchorYield);
+    setHighestRates(next.highestRates);
+  };
+
   const copyLink = async () => {
-    const form: FormState = {
-      filingStatus,
-      taxYear,
-      state,
-      locality,
-      localRate,
-      wages,
-      holding,
-      anchorKind,
-      anchorYield,
-      highestRates,
-    };
     const link = `${window.location.origin}${window.location.pathname}#${encodeForm(form)}`;
     await navigator.clipboard.writeText(link);
     setLinkCopied(true);
@@ -246,6 +262,21 @@ export default function App() {
               {linkCopied ? 'Link copied' : ''}
             </span>
           </div>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Saved scenarios</CardTitle>
+          <CardDescription>Saved in this browser only.</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <ScenarioManager
+            form={form}
+            selectedName={selectedScenario}
+            onSelectedNameChange={setSelectedScenario}
+            onLoad={loadForm}
+          />
         </CardContent>
       </Card>
 
