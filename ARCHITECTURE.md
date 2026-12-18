@@ -1,6 +1,6 @@
 # Architecture
 
-A single-page React app with no backend. All computation is pure, synchronous, client-side TypeScript. The only I/O is the URL hash, which holds the form for share links.
+A single-page React app with no backend. All computation is pure, synchronous, client-side TypeScript. The only I/O is the URL hash, which holds the form for share links, and `localStorage`, which holds saved scenarios. Both stay in the browser.
 
 The code has three layers:
 
@@ -102,6 +102,7 @@ The registry in `index.ts` maps each `StateCode` to its rules. The 8 states with
 
 - `formState.ts` holds `FormState`, `DEFAULT_FORM`, and the hash codec. `encodeForm` writes `v=1` plus one parameter for each field. `decodeForm` falls back to the default for each field that is missing or invalid. A missing or different version returns null.
 - `App.tsx` reads the hash once at start with `parseFormHash(window.location.hash) ?? DEFAULT_FORM`. "Copy link" writes the origin, the path, and `encodeForm(form)` to the clipboard.
+- `scenarios.ts` holds pure functions on a name-to-`FormState` map: save, remove, rename, and list. `storage.ts` stores each scenario as its share-link text under `tax-equivalent-yield:saved:v1`. Loading decodes each entry with `decodeForm`, so an edited or stale entry takes defaults and an unusable entry is dropped. `ScenarioManager` owns the save, load, update, rename, and delete flow and its confirmation dialogs.
 - The "highest rates" box replaces the wages with `HIGHEST_RATE_WAGES` ($10,000,000).
 - `src/components/ui/` holds the shared UI primitives (copied from tax-visualizer).
 

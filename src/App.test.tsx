@@ -222,3 +222,103 @@ describe('App disclosures', () => {
     expect(screen.getByText(/alternative minimum tax/i)).toBeInTheDocument();
   });
 });
+
+describe('App saved scenarios', () => {
+  afterEach(() => {
+    localStorage.clear();
+    window.history.replaceState(null, '', '/');
+  });
+
+  const saveAs = async (user: ReturnType<typeof userEvent.setup>, name: string) => {
+    await user.type(screen.getByPlaceholderText('Name this scenario'), name);
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+  };
+
+  it('saves the form and fills it back in when the scenario is loaded', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.clear(screen.getByLabelText(/^wages/i));
+    await user.type(screen.getByLabelText(/^wages/i), '250000');
+    await user.selectOptions(screen.getByLabelText(/state of residence/i), 'CA');
+    await saveAs(user, 'High earner');
+
+    await user.clear(screen.getByLabelText(/^wages/i));
+    await user.type(screen.getByLabelText(/^wages/i), '40000');
+    await user.selectOptions(screen.getByLabelText(/state of residence/i), '');
+    await user.click(screen.getByRole('button', { name: 'High earner' }));
+
+    expect(screen.getByLabelText(/^wages/i)).toHaveValue('250000');
+    expect(screen.getByLabelText(/state of residence/i)).toHaveValue('CA');
+    expect(screen.getByRole('button', { name: 'High earner' })).toHaveAttribute('aria-current', 'true');
+  });
+
+  it('keeps saved scenarios after a reload', async () => {
+    const user = userEvent.setup();
+    const { unmount } = render(<App />);
+    await saveAs(user, 'Kept');
+    unmount();
+    render(<App />);
+    expect(screen.getByRole('button', { name: 'Kept' })).toBeInTheDocument();
+  });
+
+  it('asks before it overwrites a scenario with the same name', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await saveAs(user, 'Plan');
+    await user.clear(screen.getByLabelText(/^wages/i));
+    await user.type(screen.getByLabelText(/^wages/i), '90000');
+    await saveAs(user, 'Plan');
+    expect(screen.getByRole('heading', { name: 'Overwrite scenario?' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Cancel' }));
+
+    await user.clear(screen.getByLabelText(/^wages/i));
+    await user.click(screen.getByRole('button', { name: 'Plan' }));
+    expect(screen.getByLabelText(/^wages/i)).toHaveValue('100000');
+  });
+
+  it('updates a scenario only after the user confirms', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await saveAs(user, 'Plan');
+    await user.clear(screen.getByLabelText(/^wages/i));
+    await user.type(screen.getByLabelText(/^wages/i), '90000');
+    await user.click(screen.getByRole('button', { name: 'Update' }));
+    await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Update' }));
+    await user.clear(screen.getByLabelText(/^wages/i));
+    await user.click(screen.getByRole('button', { name: 'Plan' }));
+    expect(screen.getByLabelText(/^wages/i)).toHaveValue('90000');
+  });
+
+  it('renames a scenario and keeps it selected', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await saveAs(user, 'Old');
+    await user.click(screen.getByRole('button', { name: 'Rename Old' }));
+    const field = screen.getByLabelText('New name');
+    await user.clear(field);
+    await user.type(field, 'New');
+    await user.click(screen.getByRole('button', { name: 'Rename' }));
+    expect(screen.queryByRole('button', { name: 'Old' })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'New' })).toHaveAttribute('aria-current', 'true');
+  });
+
+  it('deletes a scenario only after the user confirms', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await saveAs(user, 'Gone');
+    await user.click(screen.getByRole('button', { name: 'Delete Gone' }));
+    await user.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(screen.getByRole('button', { name: 'Gone' })).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Delete Gone' }));
+    await user.click(screen.getByRole('button', { name: 'Delete' }));
+    expect(screen.queryByRole('button', { name: 'Gone' })).not.toBeInTheDocument();
+    expect(screen.getByText('No scenarios yet')).toBeInTheDocument();
+  });
+
+  it('does not select a scenario that was never saved', () => {
+    render(<App />);
+    expect(screen.getByText('No scenarios yet')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^(Rename|Delete) / })).not.toBeInTheDocument();
+  });
+});
