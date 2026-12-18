@@ -2,7 +2,7 @@ import { ladder } from './ladder';
 import type { StateRules, StateYearTables } from './types';
 
 const NH_SOURCE =
-  'New Hampshire Department of Revenue Administration, Interest and Dividends Tax phase-out timeline (repealed for periods beginning after December 31, 2024); the $2,400 and $4,800 exemptions and the municipal bond treatment are not yet checked against a primary source';
+  'New Hampshire RSA 77:4 as in force for 2023 (bonds of New Hampshire and its subdivisions are exempt, other bonds are taxed); 2024 Form DP-10 line 6 ($2,400 single, $4,800 joint; read from search results, not the form); rates from the Department of Revenue Administration phase-out timeline (repealed for periods beginning after December 31, 2024); the exemption amounts before 2024 are not yet checked';
 
 const NO_TAX_SOURCE = 'New Hampshire has no tax on wages, and the Interest and Dividends Tax is repealed from 2025';
 
