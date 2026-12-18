@@ -2,7 +2,7 @@ import { ladder } from './ladder';
 import type { StateRules, StateYearTables } from './types';
 
 const NH_SOURCE =
-  'New Hampshire RSA 77:4 as in force for 2023 (bonds of New Hampshire and its subdivisions are exempt, other bonds are taxed); 2024 Form DP-10 line 6 ($2,400 single, $4,800 joint; read from search results, not the form); rates from the Department of Revenue Administration phase-out timeline (repealed for periods beginning after December 31, 2024); the exemption amounts before 2024 are not yet checked';
+  'New Hampshire RSA 77:4 as in force for 2023 (bonds of New Hampshire and its subdivisions are exempt, other bonds are taxed); Form DP-10 line 6 ($2,400 individual, $4,800 joint) on the 2019 and 2023 forms, and in search results for 2024; rates from the Department of Revenue Administration phase-out timeline (repealed for periods beginning after December 31, 2024); the 2020 to 2022 forms are not read';
 
 const NO_TAX_SOURCE = 'New Hampshire has no tax on wages, and the Interest and Dividends Tax is repealed from 2025';
 
