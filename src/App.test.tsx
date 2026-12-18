@@ -1,6 +1,6 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import App from './App';
 
 const rowFor = (name: string) => screen.getByRole('row', { name: new RegExp(name, 'i') });
@@ -160,5 +160,65 @@ describe('App locality', () => {
     expect(within(rowFor('out-of-state municipal')).getByTestId('local-tax').textContent).toMatch(/^\$[1-9]/);
     expect(within(rowFor('treasury')).getByTestId('local-tax').textContent).toMatch(/^\$0/);
     expect(within(rowFor('in-state municipal')).getByTestId('local-tax').textContent).toMatch(/^\$0/);
+  });
+});
+
+describe('App highest rates', () => {
+  it('assumes very high wages, disables the wages box, and raises the yield a taxable bond needs', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    const before = parseFloat(within(rowFor('corporate bond')).getByTestId('yield').textContent!);
+    await user.click(screen.getByLabelText(/use the highest rates/i));
+    expect(screen.getByLabelText(/^wages/i)).toBeDisabled();
+    expect(parseFloat(within(rowFor('corporate bond')).getByTestId('yield').textContent!)).toBeGreaterThan(
+      before + 0.5,
+    );
+    await user.click(screen.getByLabelText(/use the highest rates/i));
+    expect(screen.getByLabelText(/^wages/i)).toBeEnabled();
+  });
+});
+
+describe('App share link', () => {
+  afterEach(() => {
+    window.location.hash = '';
+  });
+
+  it('copies a link that carries the form', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.selectOptions(screen.getByLabelText(/state of residence/i), 'CA');
+    await user.click(screen.getByRole('button', { name: /copy link/i }));
+    const link = await navigator.clipboard.readText();
+    expect(link).toContain('#v=1');
+    expect(link).toContain('state=CA');
+    expect(screen.getByRole('status')).toHaveTextContent(/link copied/i);
+  });
+
+  it('fills the form from a link in the address bar', () => {
+    window.location.hash =
+      '#v=1&filing=mfj&y=2024&state=NY&local=NYC&wages=250000&amount=40000&product=treasury&yield=4.1';
+    render(<App />);
+    expect(screen.getByLabelText(/filing status/i)).toHaveValue('mfj');
+    expect(screen.getByLabelText(/tax year/i)).toHaveValue('2024');
+    expect(screen.getByLabelText(/state of residence/i)).toHaveValue('NY');
+    expect(screen.getByLabelText(/local tax$/i)).toHaveValue('NYC');
+    expect(screen.getByLabelText(/^wages/i)).toHaveValue('250000');
+    expect(screen.getByLabelText(/amount invested/i)).toHaveValue('40000');
+    expect(screen.getByLabelText(/product you are looking at/i)).toHaveValue('treasury');
+    expect(screen.getByLabelText(/^yield/i)).toHaveValue('4.1');
+  });
+
+  it('ignores an unusable link', () => {
+    window.location.hash = '#v=9&wages=1';
+    render(<App />);
+    expect(screen.getByLabelText(/^wages/i)).toHaveValue('100000');
+  });
+});
+
+describe('App disclosures', () => {
+  it('lists what the calculator does not model', () => {
+    render(<App />);
+    expect(screen.getByRole('heading', { name: /what this does not model/i })).toBeInTheDocument();
+    expect(screen.getByText(/alternative minimum tax/i)).toBeInTheDocument();
   });
 });
