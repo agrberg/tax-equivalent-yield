@@ -105,6 +105,7 @@ export default function App() {
   };
 
   const selectProduct = (row: EquivalentYield) => {
+    setSelectedScenario(null);
     setAnchorKind(row.kind);
     setAnchorYield(String(+(row.yield * 100).toFixed(4)));
   };
@@ -123,7 +124,8 @@ export default function App() {
           <CardTitle>Your situation</CardTitle>
           <CardDescription>Everything is computed in your browser. Nothing is sent anywhere.</CardDescription>
         </CardHeader>
-        <CardContent className="grid gap-4 sm:grid-cols-2">
+        {/* Any edit leaves the loaded scenario behind, so its highlight goes. Change events bubble to here. */}
+        <CardContent className="grid gap-4 sm:grid-cols-2" onChange={() => setSelectedScenario(null)}>
           <div className="flex flex-col gap-2">
             <Label htmlFor="filing-status">Filing status</Label>
             <select
