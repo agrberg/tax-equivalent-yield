@@ -223,3 +223,29 @@ describe('equivalentYields with a locality', () => {
     outsideCity.forEach((r) => expect(r.localTax).toBe(0));
   });
 });
+
+describe('equivalentYields with a state', () => {
+  const rows = equivalentYields({
+    profile: makeInput({ taxYear: 2025, wages: 250_000, state: 'NY' }),
+    holding: HOLDING,
+    anchor: { kind: 'inStateMuni', yield: 0.035 },
+  });
+  const rowOf = (kind: ProductKind) => rows.find((r) => r.kind === kind)!;
+
+  it('charges state tax on a CD like a corporate bond, and none on a Treasury', () => {
+    expect(rowOf('cd').stateTax).toBeGreaterThan(0);
+    expect(rowOf('cd').stateTax).toBeCloseTo(rowOf('corporate').stateTax, 6);
+    expect(rowOf('treasury').stateTax).toBe(0);
+  });
+});
+
+describe('equivalentYields with an empty holding', () => {
+  it('counts the holding as $1, so a non-anchor row still solves to a real yield', () => {
+    const rows = equivalentYields({
+      profile: highEarner,
+      holding: 0,
+      anchor: { kind: 'inStateMuni', yield: 0.035 },
+    });
+    expect(yieldOf(rows, 'corporate')).toBeGreaterThan(0.05);
+  });
+});
