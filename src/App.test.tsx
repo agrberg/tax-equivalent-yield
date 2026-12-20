@@ -252,6 +252,38 @@ describe('App saved scenarios', () => {
     expect(screen.getByRole('button', { name: 'High earner' })).toHaveAttribute('aria-current', 'true');
   });
 
+  it('drops the highlight when any field is edited after a scenario is loaded', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await saveAs(user, 'Plan');
+    const plan = () => screen.getByRole('button', { name: 'Plan' });
+    expect(plan()).toHaveAttribute('aria-current', 'true');
+
+    await user.type(screen.getByLabelText(/^wages/i), '5');
+    expect(plan()).toHaveAttribute('aria-current', 'false');
+
+    await user.click(plan());
+    expect(plan()).toHaveAttribute('aria-current', 'true');
+    await user.selectOptions(screen.getByLabelText(/state of residence/i), 'CA');
+    expect(plan()).toHaveAttribute('aria-current', 'false');
+
+    await user.click(plan());
+    await user.click(screen.getByLabelText(/use the highest rates/i));
+    expect(plan()).toHaveAttribute('aria-current', 'false');
+  });
+
+  it('drops the highlight when a table row changes the product, and Update highlights the scenario again', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await saveAs(user, 'Plan');
+    await user.click(within(rowFor('treasury')).getByRole('radio'));
+    expect(screen.getByRole('button', { name: 'Plan' })).toHaveAttribute('aria-current', 'false');
+
+    await user.click(screen.getByRole('button', { name: 'Update' }));
+    await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Update' }));
+    expect(screen.getByRole('button', { name: 'Plan' })).toHaveAttribute('aria-current', 'true');
+  });
+
   it('keeps saved scenarios after a reload', async () => {
     const user = userEvent.setup();
     const { unmount } = render(<App />);
