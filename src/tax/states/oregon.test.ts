@@ -42,6 +42,12 @@ describe('Oregon tax computation', () => {
     expect(orTax({ wages: 100_000 })).toBeCloseTo(661.25 + 0.0875 * (taxable - 11_100) - 256, 2);
   });
 
+  it('never lets the exemption credit take state tax below zero', () => {
+    expect(orTax({ wages: 0 })).toBe(0);
+    expect(orTax({ wages: 5_000 })).toBe(0);
+    expect(orTax({ filingStatus: 'mfj', wages: 10_000 })).toBe(0);
+  });
+
   it('loses the $256 exemption credit once single AGI is over $100,000', () => {
     expect(orTax({ wages: 100_001 }) - orTax({ wages: 100_000 })).toBeCloseTo(256 + 0.0875, 1);
   });
