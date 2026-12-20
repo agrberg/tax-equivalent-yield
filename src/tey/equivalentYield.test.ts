@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { calculateTax } from '@/tax/calculate';
-import { makeInput } from '@/tax/testUtils';
+import { calculateTax } from '../tax/calculate';
+import { makeInput } from '../tax/testUtils';
 import { equivalentYields, type ProductKind } from './equivalentYield';
 
 const HOLDING = 1_000_000;

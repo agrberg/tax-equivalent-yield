@@ -1,6 +1,6 @@
-import { render, screen, within } from '@testing-library/react';
+import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import App from './App';
 
 const rowFor = (name: string) => screen.getByRole('row', { name: new RegExp(name, 'i') });
@@ -132,11 +132,11 @@ describe('App locality', () => {
   it('offers New York City only after New York is chosen', async () => {
     const user = userEvent.setup();
     render(<App />);
-    expect(screen.queryByLabelText(/local tax/i)).toBeNull();
+    expect(screen.queryByLabelText(/locality/i)).toBeNull();
     await user.selectOptions(screen.getByLabelText(/state of residence/i), 'CA');
-    expect(screen.queryByLabelText(/local tax/i)).toBeNull();
+    expect(screen.queryByLabelText(/locality/i)).toBeNull();
     await user.selectOptions(screen.getByLabelText(/state of residence/i), 'NY');
-    expect(screen.getByLabelText(/local tax/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/locality/i)).toBeInTheDocument();
   });
 
   it('adds city tax to the out-of-state municipal row and resets when the state changes', async () => {
@@ -144,18 +144,18 @@ describe('App locality', () => {
     render(<App />);
     await user.selectOptions(screen.getByLabelText(/state of residence/i), 'NY');
     expect(within(rowFor('out-of-state municipal')).getByTestId('local-tax').textContent).toBe('—');
-    await user.selectOptions(screen.getByLabelText(/local tax/i), 'NYC');
+    await user.selectOptions(screen.getByLabelText(/locality/i), 'NYC');
     expect(within(rowFor('out-of-state municipal')).getByTestId('local-tax').textContent).toMatch(/^\$[1-9]/);
     await user.selectOptions(screen.getByLabelText(/state of residence/i), 'CA');
     expect(within(rowFor('out-of-state municipal')).getByTestId('local-tax').textContent).toBe('—');
     await user.selectOptions(screen.getByLabelText(/state of residence/i), 'NY');
-    expect(screen.getByLabelText(/local tax/i)).toHaveValue('');
+    expect(screen.getByLabelText(/locality/i)).toHaveValue('');
   });
-  it('applies a typed city or school tax rate to taxable interest only', async () => {
+  it('applies a typed local tax rate to taxable interest only', async () => {
     const user = userEvent.setup();
     render(<App />);
     expect(within(rowFor('corporate bond')).getByTestId('local-tax').textContent).toBe('—');
-    await user.type(screen.getByLabelText(/city or school tax rate/i), '3.74');
+    await user.type(screen.getByLabelText(/local tax rate/i), '3.74');
     expect(within(rowFor('corporate bond')).getByTestId('local-tax').textContent).toMatch(/^\$[1-9]/);
     expect(within(rowFor('out-of-state municipal')).getByTestId('local-tax').textContent).toMatch(/^\$[1-9]/);
     expect(within(rowFor('treasury')).getByTestId('local-tax').textContent).toMatch(/^\$0/);
@@ -168,12 +168,12 @@ describe('App highest rates', () => {
     const user = userEvent.setup();
     render(<App />);
     const before = parseFloat(within(rowFor('corporate bond')).getByTestId('yield').textContent!);
-    await user.click(screen.getByLabelText(/use the highest rates/i));
+    await user.click(screen.getByLabelText(/max rate/i));
     expect(screen.getByLabelText(/^wages/i)).toBeDisabled();
     expect(parseFloat(within(rowFor('corporate bond')).getByTestId('yield').textContent!)).toBeGreaterThan(
       before + 0.5,
     );
-    await user.click(screen.getByLabelText(/use the highest rates/i));
+    await user.click(screen.getByLabelText(/max rate/i));
     expect(screen.getByLabelText(/^wages/i)).toBeEnabled();
   });
 });
@@ -194,6 +194,22 @@ describe('App share link', () => {
     expect(screen.getByRole('status')).toHaveTextContent(/link copied/i);
   });
 
+  it('says Copied on the button for a moment, then goes back to Copy link', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+      render(<App />);
+      await user.click(screen.getByRole('button', { name: 'Copy link' }));
+      expect(await screen.findByRole('button', { name: 'Copied' })).toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: 'Copy link' })).toBeNull();
+      await act(() => vi.advanceTimersByTimeAsync(2500));
+      expect(screen.getByRole('button', { name: 'Copy link' })).toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: 'Copied' })).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('fills the form from a link in the address bar', () => {
     window.location.hash =
       '#v=1&filing=mfj&y=2024&state=NY&local=NYC&wages=250000&amount=40000&product=treasury&yield=4.1';
@@ -201,7 +217,7 @@ describe('App share link', () => {
     expect(screen.getByLabelText(/filing status/i)).toHaveValue('mfj');
     expect(screen.getByLabelText(/tax year/i)).toHaveValue('2024');
     expect(screen.getByLabelText(/state of residence/i)).toHaveValue('NY');
-    expect(screen.getByLabelText(/local tax$/i)).toHaveValue('NYC');
+    expect(screen.getByLabelText(/locality$/i)).toHaveValue('NYC');
     expect(screen.getByLabelText(/^wages/i)).toHaveValue('250000');
     expect(screen.getByLabelText(/amount invested/i)).toHaveValue('40000');
     expect(screen.getByLabelText(/product you are looking at/i)).toHaveValue('treasury');
@@ -268,7 +284,7 @@ describe('App saved scenarios', () => {
     expect(plan()).toHaveAttribute('aria-current', 'false');
 
     await user.click(plan());
-    await user.click(screen.getByLabelText(/use the highest rates/i));
+    await user.click(screen.getByLabelText(/max rate/i));
     expect(plan()).toHaveAttribute('aria-current', 'false');
   });
 
