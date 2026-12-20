@@ -24,3 +24,25 @@ jobs:
       - run: npm run lint
       - run: npm run test
       - run: npm run build
+
+  # Informational: findings land in the job summary and never fail the job.
+  dependency-report:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .tool-versions
+          cache: npm
+      - run: npm ci
+      - run: |
+          {
+            echo '## npm audit'
+            echo '```'
+            npm audit || true
+            echo '```'
+            echo '## npm outdated'
+            echo '```'
+            npm outdated || true
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
