@@ -11,8 +11,8 @@ can't populate a year early:
 
 - **IRS Revenue Procedure** (ordinary bracket boundaries, standard deduction, capital-gains
   breakpoints) — released ~October of the prior year, derived from CPI data through that
-  August. E.g. 2026 came from Rev. Proc. 2025-32; 2027 will come from a Rev. Proc. released
-  ~October 2026.
+  August. E.g. 2026 came from Rev. Proc. 2025-32; each later year comes from the Rev. Proc. released
+  the October before it.
 - **SSA Contribution and Benefit Base** (Social Security wage base) — announced mid-October
   of the prior year: <https://www.ssa.gov/oact/cola/cbb.html>.
 
