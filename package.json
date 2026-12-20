@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
-    "lint": "oxlint",
+    "lint": "oxlint --deny-warnings",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "vitest run",
@@ -15,17 +15,12 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@radix-ui/react-label": "^2.1.21",
-    "@radix-ui/react-select": "^2.5.1",
-    "@radix-ui/react-slot": "^1.5.0",
-    "@radix-ui/react-tooltip": "^1.2.11",
     "@tailwindcss/vite": "^4.3.5",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "lucide-react": "^1.94.0",
-    "pdfjs-dist": "^6.1.200",
     "radix-ui": "^1.6.1",
-    "react": "^19.2.7",
+    "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "tailwind-merge": "^3.7.0",
     "tailwindcss": "^4.3.5",
@@ -46,5 +41,8 @@
     "typescript": "^7.1.2",
     "vite": "^8.1.1",
     "vitest": "^5.1.2"
+  },
+  "allowScripts": {
+    "fsevents@2.3.3": true
   }
 }

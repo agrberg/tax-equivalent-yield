@@ -5,8 +5,8 @@ import { cleanup } from '@testing-library/react';
 // Runs only for the jsdom ("dom") project — see vite.config.ts test.projects.
 afterEach(() => cleanup());
 
-// Fail loud if a test triggers a real network call: everything network-shaped
-// (pdf.js) is mocked at the module boundary, so a live fetch means a missing mock.
+// Fail loud if a test triggers a real network call. The app makes none, so a live
+// fetch means a test reached something it should have mocked.
 globalThis.fetch = (() => Promise.reject(new Error('fetch is not mocked in this test'))) as typeof fetch;
 
 // jsdom lacks the pointer/scroll/observer APIs Radix reads when opening a Select.
