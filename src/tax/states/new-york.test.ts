@@ -34,6 +34,31 @@ describe('New York State tax', () => {
     expect(nyTax({ filingStatus: 'mfj', wages: 170_000 })).toBeCloseTo(0.055 * (170_000 - 16_050), 0);
   });
 
+  // With AGI at least $50,000 past a bracket floor, the whole taxable income is taxed at that bracket rate
+  // (IT-201-I recapture worksheets), so each row below is rate x taxable income, to the worksheets whole-dollar rounding.
+  it.each([
+    ['single', 8_000, 300_000, 0.0685],
+    ['single', 8_000, 2_000_000, 0.0965],
+    ['single', 8_000, 6_000_000, 0.103],
+    ['single', 8_000, 30_000_000, 0.109],
+    ['mfs', 8_000, 2_000_000, 0.0965],
+    ['mfj', 16_050, 200_000, 0.06],
+    ['mfj', 16_050, 500_000, 0.0685],
+    ['mfj', 16_050, 3_000_000, 0.0965],
+    ['mfj', 16_050, 6_000_000, 0.103],
+    ['mfj', 16_050, 30_000_000, 0.109],
+    ['hoh', 11_200, 400_000, 0.0685],
+    ['hoh', 11_200, 2_000_000, 0.0965],
+    ['hoh', 11_200, 6_000_000, 0.103],
+    ['hoh', 11_200, 30_000_000, 0.109],
+  ] as const)(
+    'taxes %s taxable income of $%i at a flat %d after recapture',
+    (filingStatus, deduction, taxableIncome, rate) => {
+      const tax = nyTax({ filingStatus, wages: taxableIncome + deduction });
+      expect(Math.abs(tax - rate * taxableIncome)).toBeLessThanOrEqual(5);
+    },
+  );
+
   it('gives the same tax for 2024 and 2025', () => {
     expect(nyTax({ taxYear: 2024, wages: 150_000 })).toBe(nyTax({ taxYear: 2025, wages: 150_000 }));
   });
