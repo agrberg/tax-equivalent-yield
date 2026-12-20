@@ -26,7 +26,8 @@ export const ILLINOIS: StateRules = {
   code: 'IL',
   name: 'Illinois',
   years: [illinoisYear(2025, IL_1040_2025, 2850), illinoisYear(2024, IL_1040_2024, 2775)],
-  taxesInStateMuniInterest: false,
+  /** IL-1040 Schedule M subtracts only a short list of Illinois issuers; ordinary Illinois municipal interest is added back. */
+  taxesInStateMuniInterest: true,
   taxesOutOfStateMuniInterest: true,
   surcharges: () => [],
   /** The allowance is $0 once federal AGI is over the cliff: $250,000, or $500,000 on a joint return. */

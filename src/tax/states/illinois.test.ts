@@ -25,10 +25,10 @@ describe('Illinois tax computation', () => {
     expect(ilTax({ filingStatus: 'mfj', wages: 500_001 })).toBeCloseTo(0.0495 * 500_001, 2);
   });
 
-  it('exempts Treasury and Illinois municipal interest, and taxes other states municipal interest', () => {
+  it('exempts Treasury interest, and taxes Illinois and other states municipal interest (Schedule M exempts only a short list of Illinois issuers)', () => {
     const base = ilTax({ wages: 100_000 });
     expect(ilTax({ wages: 100_000, treasuryInterest: 20_000 })).toBe(base);
-    expect(ilTax({ wages: 100_000, inStateMuniInterest: 20_000 })).toBe(base);
+    expect(ilTax({ wages: 100_000, inStateMuniInterest: 20_000 })).toBeCloseTo(base + 0.0495 * 20_000, 2);
     expect(ilTax({ wages: 100_000, outOfStateMuniInterest: 20_000 })).toBeCloseTo(base + 0.0495 * 20_000, 2);
   });
 });
