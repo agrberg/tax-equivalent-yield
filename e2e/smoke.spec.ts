@@ -42,3 +42,10 @@ test('saving, renaming, and deleting a scenario works under the content security
   await expect(page.getByText('No scenarios yet')).toBeVisible();
   expect(violations).toEqual([]);
 });
+
+test('the page describes itself for search results in one short sentence', async ({ page }) => {
+  await page.goto('');
+  const description = await page.locator('meta[name="description"]').getAttribute('content');
+  expect(description?.length ?? 0).toBeGreaterThan(50);
+  expect(description?.length ?? 0).toBeLessThanOrEqual(160);
+});
