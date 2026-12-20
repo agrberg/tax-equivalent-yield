@@ -8,7 +8,7 @@ This repo (`agrberg/tax-equivalent-yield`) is public. Use synthetic figures in i
 
 ## Commands
 
-See `README.md`. Run `npm run format:check`, `npm run lint`, `npm test`, and `npm run build` before you finish a change.
+See `README.md`. Run `npm run check` (format check, lint, build, unit tests) before you finish a change. `npm run all` adds the e2e and a11y suites.
 
 ## Architecture
 

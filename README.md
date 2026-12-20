@@ -10,10 +10,10 @@ Everything runs in the browser. There is no backend and no network call.
 
 ## What the calculator does
 
-- Takes filing status, tax year, wages, state, locality, an optional city or school tax rate, the amount invested, and one product with its yield.
+- Takes filing status, tax year (2019 to 2026), wages, state, locality, an optional city or school tax rate, the amount invested, and one product with its yield.
 - Shows the yield that each other product needs to leave the same after-tax dollars. Each row shows the federal, state, and local tax on the interest and the total tax rate.
 - Click a row to make that product the one you enter a yield for.
-- "Max rate" assumes $10,000,000 of wages.
+- "Max rate" assumes $100,000,000 of wages.
 - "Copy link" writes the form to the URL hash. Opening that link fills the form.
 - Saved scenarios keep named forms in this browser (`localStorage`). You can save, load, update, rename, and delete them.
 
@@ -77,6 +77,10 @@ npm run build          # Type-check + production build
 npm run lint           # oxlint
 npm run format:check   # Prettier check
 npm test               # Vitest
+npm run e2e            # Playwright smoke tests
+npm run e2e:a11y       # Playwright axe accessibility scan (informational in CI)
+npm run check          # format:check, lint, build, and test
+npm run all            # check, then e2e and e2e:a11y
 ```
 
 The Node version is pinned in `.tool-versions`.
