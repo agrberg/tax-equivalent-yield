@@ -74,4 +74,4 @@ npm run format:check   # Prettier check
 npm test               # Vitest
 ```
 
-Node 24 is required (pinned in `.tool-versions`).
+The Node version is pinned in `.tool-versions`.
