@@ -1,3 +1,5 @@
+import type { StateCode } from './states/codes';
+
 export type FilingStatus = 'single' | 'mfj' | 'hoh' | 'mfs';
 
 /** Individual income sources the user enters. */
@@ -5,6 +7,7 @@ export type IncomeSource =
   | 'wages'
   | 'retirementIncome'
   | 'interest'
+  | 'treasuryInterest'
   | 'nonQualifiedDividends'
   | 'shortTermGains'
   | 'qualifiedDividends'
@@ -15,6 +18,7 @@ export const ORDINARY_SOURCES: IncomeSource[] = [
   'wages',
   'retirementIncome',
   'interest',
+  'treasuryInterest',
   'nonQualifiedDividends',
   'shortTermGains',
 ];
@@ -24,6 +28,14 @@ export const PREFERENTIAL_SOURCES: IncomeSource[] = ['qualifiedDividends', 'long
 
 /** Every income source, ordinary pool first then preferential. */
 export const ALL_SOURCES: IncomeSource[] = [...ORDINARY_SOURCES, ...PREFERENTIAL_SOURCES];
+
+/**
+ * Federally tax-exempt municipal interest, kept apart from `IncomeSource` because it never enters
+ * federal income, MAGI, or NIIT. A state jurisdiction decides whether each kind is taxed there.
+ */
+export type TaxExemptSource = 'inStateMuniInterest' | 'outOfStateMuniInterest';
+
+export const TAX_EXEMPT_SOURCES: readonly TaxExemptSource[] = ['inStateMuniInterest', 'outOfStateMuniInterest'];
 
 /**
  * The subset of sources that may be negative — a capital *loss*. Short- and long-term gains
@@ -54,6 +66,7 @@ export const allowsNegativeAmount = (source: IncomeSource): source is SignedSour
  */
 export const INVESTMENT_SOURCES: IncomeSource[] = [
   'interest',
+  'treasuryInterest',
   'nonQualifiedDividends',
   'shortTermGains',
   'qualifiedDividends',
@@ -72,13 +85,25 @@ export interface TaxInput {
   filingStatus: FilingStatus;
   /** Tax year whose tables drive the calculation. See TaxYearTables / the years registry. */
   taxYear: number;
+  /** The state of residence whose income tax is added, or null for federal tax only. */
+  state: StateCode | null;
+  /** A local income tax of the state, by its code (for example 'NYC'), or null for none. */
+  locality: string | null;
+  /** A local tax rate the filer types in, as a fraction. It applies to the interest the state taxes, not to wages, dividends, or gains. */
+  localRate: number;
   wages: number;
   retirementIncome: number;
   interest: number;
+  /** U.S. Treasury and agency interest: federally taxed like `interest`, exempt from state tax. */
+  treasuryInterest: number;
   nonQualifiedDividends: number;
   shortTermGains: number;
   qualifiedDividends: number;
   longTermGains: number;
+  /** Municipal interest from the filer's own state. Federally exempt. */
+  inStateMuniInterest: number;
+  /** Municipal interest from any other state. Federally exempt. */
+  outOfStateMuniInterest: number;
   /** Deduction applied before computing tax. null = use the standard deduction from tables. */
   deduction: number | null;
 }
@@ -241,8 +266,13 @@ export interface TaxResult {
   ordinaryIncome: number;
   preferentialIncome: number;
 
-  /** Federal computation. A second jurisdiction (state) would sit alongside as `state`. */
   federal: JurisdictionResult;
+  /** The state's computation, or null when no state is selected. */
+  state: JurisdictionResult | null;
+  /** The locality's computation, or null when none is selected. */
+  local: JurisdictionResult | null;
+  /** The year of the state tables used. It differs from `taxYear` when the state has not published that year. */
+  stateTablesYear: number | null;
 
   /**
    * Capital-gains netting summary (IRC §1222/§1211/§1212): the net short-/long-term
@@ -265,7 +295,7 @@ export interface TaxResult {
 
   /** Per-source amount + tax + effective rate, combined across jurisdictions (today: federal). */
   sourceBreakdown: SourceBreakdown[];
-  /** Combined tax and weighted effective rate across jurisdictions (today: federal). */
+  /** Federal plus state plus local tax, and the effective rate on total income. */
   totalTax: number;
   effectiveRate: number;
 }

@@ -63,6 +63,13 @@ export const SOURCE_META: Record<IncomeSource, SourceMeta> = {
     fill: 'bg-src-interest',
     swatch: 'bg-src-interest',
   },
+  treasuryInterest: {
+    label: 'Treasury interest',
+    short: 'Treasury',
+    hint: 'U.S. Treasury and agency interest: taxed at ordinary federal rates and counted as investment income for NIIT, but exempt from state and local tax.',
+    fill: 'bg-src-interest',
+    swatch: 'bg-src-interest',
+  },
   nonQualifiedDividends: {
     label: 'Non-qualified dividends',
     short: 'Non-qual. div.',
@@ -99,6 +106,7 @@ export const SOURCE_COLOR: Record<IncomeSource, string> = {
   wages: 'var(--color-src-wages)',
   retirementIncome: 'var(--color-src-retirement)',
   interest: 'var(--color-src-interest)',
+  treasuryInterest: 'var(--color-src-interest)',
   nonQualifiedDividends: 'var(--color-src-nonqual)',
   shortTermGains: 'var(--color-src-stgains)',
   qualifiedDividends: 'var(--color-src-qualdiv)',
@@ -126,7 +134,12 @@ export interface CompositionSegment {
 
 // Ordinary income taxed identically and treated as investment income (NIIT-eligible).
 // They share a bracket ladder, so a per-source rate gap is only a stacking artifact.
-const ORDINARY_INVESTMENT_SOURCES: IncomeSource[] = ['interest', 'nonQualifiedDividends', 'shortTermGains'];
+const ORDINARY_INVESTMENT_SOURCES: IncomeSource[] = [
+  'interest',
+  'treasuryInterest',
+  'nonQualifiedDividends',
+  'shortTermGains',
+];
 
 export function compositionSegments(result: TaxResult): CompositionSegment[] {
   const rows = result.sourceBreakdown.filter((s) => s.amount > 0);

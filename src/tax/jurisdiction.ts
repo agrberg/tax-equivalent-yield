@@ -134,7 +134,12 @@ export function computeJurisdiction(j: Jurisdiction, income: ClassifiedIncome): 
   // the income couldn't absorb carried forward instead of reducing this year's MAGI.
   const magi = income.totalIncome - lossDeduction;
   const surcharges = j.surcharges.map((rule) =>
-    rule.assess({ wages: income.amounts.wages, netInvestmentIncome: income.netInvestmentIncome, magi }),
+    rule.assess({
+      wages: income.amounts.wages,
+      netInvestmentIncome: income.netInvestmentIncome,
+      magi,
+      taxableIncome: ordinaryTaxable + preferentialTaxable,
+    }),
   );
   const surchargeTotal = surcharges.reduce((s, x) => s + x.amount, 0);
 

@@ -5,6 +5,8 @@ export interface SurchargeContext {
   wages: number;
   netInvestmentIncome: number;
   magi: number;
+  /** Taxable income of the jurisdiction being assessed, after its deduction. */
+  taxableIncome: number;
 }
 
 /**
