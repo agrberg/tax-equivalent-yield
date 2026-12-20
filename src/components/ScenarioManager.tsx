@@ -1,12 +1,10 @@
 import { useEffect, useState } from 'react';
-import { SavedScenarios } from '@/components/SavedScenarios';
-import { Modal } from '@/components/ui/modal';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { loadScenarios, saveScenarios } from '@/storage';
-import { hasScenario, normalizeName, saveScenario, removeScenario, renameScenario, type Scenarios } from '@/scenarios';
-import type { FormState } from '@/formState';
+import { SavedScenarios } from './SavedScenarios';
+import { Field } from 'ledger-theme';
+import { Modal } from './Modal';
+import { loadScenarios, saveScenarios } from '../storage';
+import { hasScenario, normalizeName, saveScenario, removeScenario, renameScenario, type Scenarios } from '../scenarios';
+import type { FormState } from '../formState';
 
 /** A pending scenario action awaiting in-app confirmation (replaces window.confirm/prompt). */
 type ScenarioDialog =
@@ -134,61 +132,57 @@ export function ScenarioManager({ form, selectedName, onSelectedNameChange, onLo
         onUpdate={handleUpdate}
       />
 
-      <Modal open={dialog !== null} onClose={closeDialog} labelledBy="scenario-dialog-title" className="max-w-sm">
+      <Modal open={dialog !== null} onClose={closeDialog} labelledBy="scenario-dialog-title">
         {dialog && (
-          <div className="space-y-4">
-            <h2 id="scenario-dialog-title" className="text-base font-medium">
+          <>
+            <h2 id="scenario-dialog-title" className="dialog__title">
               {DIALOG_TITLE[dialog.kind]}
             </h2>
 
             {dialog.kind === 'overwrite' && (
-              <p className="text-sm text-muted-foreground">
-                A scenario named “{dialog.name}” already exists. Replace it with the current form?
-              </p>
+              <p className="m-0">A scenario named “{dialog.name}” already exists. Replace it with the current form?</p>
             )}
-            {dialog.kind === 'update' && (
-              <p className="text-sm text-muted-foreground">Replace “{dialog.name}” with the current form?</p>
-            )}
-            {dialog.kind === 'delete' && (
-              <p className="text-sm text-muted-foreground">Delete “{dialog.name}”? This can’t be undone.</p>
-            )}
+            {dialog.kind === 'update' && <p className="m-0">Replace “{dialog.name}” with the current form?</p>}
+            {dialog.kind === 'delete' && <p className="m-0">Delete “{dialog.name}”? This can’t be undone.</p>}
             {dialog.kind === 'rename' && (
-              <div className="space-y-1.5">
-                <Label htmlFor="scenario-rename" className="text-sm">
-                  New name
-                </Label>
-                <Input
-                  id="scenario-rename"
-                  autoFocus
-                  value={renameValue}
-                  onChange={(e) => setRenameValue(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' && renameValid) confirmDialog();
-                  }}
-                />
-                {renameCollision && (
-                  <p className="text-xs text-amber-700">
-                    A scenario named “{renameNormalized}” already exists — renaming will overwrite it.
-                  </p>
+              <Field
+                label="New name"
+                hint={
+                  renameCollision && (
+                    <span className="font-semibold text-fail">
+                      A scenario named “{renameNormalized}” already exists. Renaming will overwrite it.
+                    </span>
+                  )
+                }
+              >
+                {(control) => (
+                  <input
+                    {...control}
+                    autoFocus
+                    value={renameValue}
+                    onChange={(e) => setRenameValue(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' && renameValid) confirmDialog();
+                    }}
+                  />
                 )}
-              </div>
+              </Field>
             )}
 
-            <div className="flex gap-2">
-              <Button variant="outline" size="sm" className="flex-1" onClick={closeDialog}>
+            <div className="dialog__actions">
+              <button type="button" className="button" onClick={closeDialog}>
                 Cancel
-              </Button>
-              <Button
-                variant={dialog.kind === 'delete' ? 'destructive' : 'default'}
-                size="sm"
-                className="flex-1"
+              </button>
+              <button
+                type="button"
+                className="button"
                 disabled={dialog.kind === 'rename' && !renameValid}
                 onClick={confirmDialog}
               >
                 {CONFIRM_LABEL[dialog.kind]}
-              </Button>
+              </button>
             </div>
-          </div>
+          </>
         )}
       </Modal>
     </>

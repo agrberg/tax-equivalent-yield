@@ -1,5 +1,5 @@
-import { calculateTax } from '@/tax/calculate';
-import type { TaxInput } from '@/tax/types';
+import { calculateTax } from '../tax/calculate';
+import type { TaxInput } from '../tax/types';
 
 export type ProductKind = 'inStateMuni' | 'outOfStateMuni' | 'treasury' | 'corporate' | 'cd';
 

@@ -2,8 +2,8 @@ import { describe, it, expect, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { SavedScenarios } from './SavedScenarios';
-import type { Scenarios } from '@/scenarios';
-import { DEFAULT_FORM } from '@/formState';
+import type { Scenarios } from '../scenarios';
+import { DEFAULT_FORM } from '../formState';
 
 function handlers() {
   return {

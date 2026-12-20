@@ -21,7 +21,7 @@ test(
   async ({ page }) => {
     await page.goto('');
     await page.getByLabel('State of residence').selectOption('NY');
-    await page.getByLabel('Local tax').selectOption('NYC');
+    await page.getByLabel('Locality').selectOption('NYC');
     expect(await findings(page)).toEqual([]);
   },
 );

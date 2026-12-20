@@ -13,7 +13,7 @@ Everything runs in the browser. There is no backend and no network call.
 - Takes filing status, tax year, wages, state, locality, an optional city or school tax rate, the amount invested, and one product with its yield.
 - Shows the yield that each other product needs to leave the same after-tax dollars. Each row shows the federal, state, and local tax on the interest and the total tax rate.
 - Click a row to make that product the one you enter a yield for.
-- "Use the highest rates" assumes $10,000,000 of wages.
+- "Max rate" assumes $10,000,000 of wages.
 - "Copy link" writes the form to the URL hash. Opening that link fills the form.
 - Saved scenarios keep named forms in this browser (`localStorage`). You can save, load, update, rename, and delete them.
 
@@ -24,7 +24,7 @@ For each product, the engine runs the whole return with and without the interest
 - Treasury interest is exempt from state tax in every state (31 U.S.C. § 3124).
 - Municipal interest is exempt from federal tax. A state taxes or exempts it by its own rules. Most states exempt their own bonds and tax other states' bonds.
 - A state is a `Jurisdiction` with no capital-gains ladder, built from per-state rules in `src/tax/states/`.
-- The city or school tax rate box applies to taxable interest only. It adds to a modelled locality.
+- The local tax rate box applies to taxable interest only. It adds to a modelled locality.
 
 ## States
 
@@ -59,6 +59,11 @@ Citations that are not checked against a primary source: AK, NV, SD, TN, TX, WA,
 | `src/formState.ts`                   | The form model and the URL hash codec.                                                                                     |
 | `src/scenarios.ts`, `src/storage.ts` | Named scenarios and their `localStorage` persistence.                                                                      |
 | `src/App.tsx`                        | The form and the comparison table.                                                                                         |
+| `src/components/`                    | Saved-scenario list and manager, and the native-dialog `Modal`.                                                            |
+
+## Theme
+
+The page uses the paper-and-ink `ledger-theme` package, which has a light and a dark theme. The header toggle switches between them and remembers the choice in `localStorage`. With no saved choice, the page follows the system setting.
 
 ## Origin
 
