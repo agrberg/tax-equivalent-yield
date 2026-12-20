@@ -1,4 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import { calculateTax } from './tax/calculate';
+import { STATE_CODES, type StateCode } from './tax/states/codes';
+import { makeInput } from './tax/testUtils';
 import {
   DEFAULT_FORM,
   HIGHEST_RATE_WAGES,
@@ -75,4 +78,23 @@ describe('form amounts', () => {
     expect(profileWages({ ...DEFAULT_FORM, wages: '50000' })).toBe(50_000);
     expect(profileWages({ ...DEFAULT_FORM, wages: '50000', highestRates: true })).toBe(HIGHEST_RATE_WAGES);
   });
+});
+
+describe('HIGHEST_RATE_WAGES', () => {
+  const MARGINAL_STEP = 1_000_000;
+  const FAR_ABOVE_ANY_BRACKET = 1_000_000_000;
+  const stateTaxAt = (state: StateCode, taxYear: 2024 | 2025, wages: number) =>
+    calculateTax(makeInput({ state, taxYear, wages })).state?.tax ?? 0;
+  const marginalRate = (state: StateCode, taxYear: 2024 | 2025, wages: number) =>
+    (stateTaxAt(state, taxYear, wages + MARGINAL_STEP) - stateTaxAt(state, taxYear, wages)) / MARGINAL_STEP;
+
+  it.each(STATE_CODES.flatMap((state) => ([2024, 2025] as const).map((year) => [state, year] as const)))(
+    'puts %s %i in its top bracket',
+    (state, year) => {
+      expect(marginalRate(state, year, HIGHEST_RATE_WAGES)).toBeCloseTo(
+        marginalRate(state, year, FAR_ABOVE_ANY_BRACKET),
+        6,
+      );
+    },
+  );
 });

@@ -32,8 +32,8 @@ export const DEFAULT_FORM: FormState = {
   highestRates: false,
 };
 
-/** Wages assumed when the filer asks for the highest rates: far above every bracket and surtax threshold. */
-export const HIGHEST_RATE_WAGES = 10_000_000;
+/** Wages assumed when the filer asks for the highest rates: above every bracket and surtax threshold, including the $25,000,000 New York bracket. */
+export const HIGHEST_RATE_WAGES = 100_000_000;
 
 const NON_AMOUNT_CHARACTERS = /[^0-9.]/g;
 const MAX_AMOUNT_TEXT_LENGTH = 15;
