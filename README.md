@@ -63,7 +63,7 @@ Citations that are not checked against a primary source: AK, NV, SD, TN, TX, WA,
 
 ## Theme
 
-The page uses the paper-and-ink `ledger-theme` package, which has a light and a dark theme. The header toggle switches between them and remembers the choice in `localStorage`. With no saved choice, the page follows the system setting.
+The page uses the paper-and-ink `ledger-kit` package, which has a light and a dark theme. The header toggle switches between them and remembers the choice in `localStorage`. With no saved choice, the page follows the system setting.
 
 ## Origin
 
