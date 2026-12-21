@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { SavedScenarios } from './SavedScenarios';
-import { Field } from 'ledger-theme';
+import { Field } from 'ledger-kit';
 import { Modal } from './Modal';
 import { loadScenarios, saveScenarios } from '../storage';
 import { hasScenario, normalizeName, saveScenario, removeScenario, renameScenario, type Scenarios } from '../scenarios';

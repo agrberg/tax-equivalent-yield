@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { CopyButton, Field, PartHeader, SiteHeader, ThemeToggle } from 'ledger-theme';
+import { CopyButton, Field, PartHeader, SiteHeader, ThemeToggle } from 'ledger-kit';
 import { ScenarioManager } from './components/ScenarioManager';
 import { FILING_STATUS_LABELS, FILING_STATUSES } from './tax/filingStatus';
 import { formatCurrency, formatPercent } from './tax/format';
