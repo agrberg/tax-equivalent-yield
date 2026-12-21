@@ -50,16 +50,15 @@ Citations that are not checked against a primary source: AK, NV, SD, TN, TX, WA,
 
 ## Where things live
 
-| Path                                 | Role                                                                                                                                    |
-| ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------- |
-| `ledger-tax` `src/tax/`              | Tax engine, installed from a git tag. No React, no DOM.                                                                                 |
-| `ledger-tax` `src/tax/states/`       | One file per state, plus the shared framework (`types.ts`, `compute.ts`, `ladder.ts`) and the state registry (`index.ts`).              |
-| `ledger-tax` `src/tax/years/`        | Federal tables. [`docs/sources.md`](https://github.com/agrberg/ledger-tax/blob/main/docs/sources.md) says where each figure comes from. |
-| `src/tey/`                           | The yield solver.                                                                                                                       |
-| `src/formState.ts`                   | The form model and the URL hash codec.                                                                                                  |
-| `src/scenarios.ts`, `src/storage.ts` | Named scenarios and their `localStorage` persistence.                                                                                   |
-| `src/App.tsx`                        | The form and the comparison table.                                                                                                      |
-| `src/components/`                    | Saved-scenario list and manager.                                                                                                        |
+| Path                           | Role                                                                                                                                    |
+| ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `ledger-tax` `src/tax/`        | Tax engine, installed from a git tag. No React, no DOM.                                                                                 |
+| `ledger-tax` `src/tax/states/` | One file per state, plus the shared framework (`types.ts`, `compute.ts`, `ladder.ts`) and the state registry (`index.ts`).              |
+| `ledger-tax` `src/tax/years/`  | Federal tables. [`docs/sources.md`](https://github.com/agrberg/ledger-tax/blob/main/docs/sources.md) says where each figure comes from. |
+| `src/tey/`                     | The yield solver.                                                                                                                       |
+| `src/formState.ts`             | The form model and the URL hash codec.                                                                                                  |
+| `src/scenarioStore.ts`         | How a saved scenario is stored: as its share-link text.                                                                                 |
+| `src/App.tsx`                  | The form and the comparison table.                                                                                                      |
 
 ## Theme
 
