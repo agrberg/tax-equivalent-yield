@@ -151,6 +151,19 @@ describe('App locality', () => {
     await user.selectOptions(screen.getByLabelText(/state of residence/i), 'NY');
     expect(screen.getByLabelText(/locality/i)).toHaveValue('');
   });
+  it('has no typed rate box where the locality list covers local tax, and keeps it elsewhere', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    const typedRate = () => screen.queryByRole('textbox', { name: /local tax rate/i });
+    expect(typedRate(), 'no state').toBeInTheDocument();
+    for (const state of ['NY', 'MD']) {
+      await user.selectOptions(screen.getByLabelText(/state of residence/i), state);
+      expect(typedRate(), state).toBeNull();
+    }
+    await user.selectOptions(screen.getByLabelText(/state of residence/i), 'PA');
+    expect(typedRate(), 'PA').toBeInTheDocument();
+  });
+
   it('applies a typed local tax rate to taxable interest only', async () => {
     const user = userEvent.setup();
     render(<App />);
@@ -208,6 +221,12 @@ describe('App share link', () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+
+  it('ignores a typed local rate in a link for a state whose localities cover local tax', () => {
+    window.location.hash = '#v=1&state=NY&lrate=3.74&wages=250000&amount=40000&product=treasury&yield=4.1';
+    render(<App />);
+    expect(within(rowFor('out-of-state municipal')).getByTestId('local-tax').textContent).toBe('—');
   });
 
   it('fills the form from a link in the address bar', () => {

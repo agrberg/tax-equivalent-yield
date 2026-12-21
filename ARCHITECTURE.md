@@ -49,7 +49,7 @@ flowchart TB
 `calculateTax(input)` returns a `TaxResult` with `federal`, `state`, and `local` side by side. The solver depends on three behaviours, each described in [ledger-tax's ARCHITECTURE.md](https://github.com/agrberg/ledger-tax/blob/main/ARCHITECTURE.md):
 
 - [Interest types](https://github.com/agrberg/ledger-tax/blob/main/ARCHITECTURE.md#interest-types): Treasury interest is never taxed by a state, and a state taxes municipal interest by its own flags. Municipal interest never reaches federal income or the NIIT base.
-- [Typed local rate](https://github.com/agrberg/ledger-tax/blob/main/ARCHITECTURE.md#typed-local-rate): the city or school rate box applies to taxable interest only.
+- [Typed local rate](https://github.com/agrberg/ledger-tax/blob/main/ARCHITECTURE.md#typed-local-rate): the city or school rate box applies to taxable interest only. The box shows only in states without a locality list; where New York City or Maryland counties are listed, the list is the local tax and a typed rate is ignored, so the two never add.
 - [State tables](https://github.com/agrberg/ledger-tax/blob/main/ARCHITECTURE.md#states-srctaxstates): a year older than every state table uses the oldest table. The result reports `stateTablesYear`, and the UI shows a note when it differs from the chosen year.
 
 A change to the engine, the tables, or a state is made in ledger-tax, tagged, and taken here by bumping the pin in `package.json`. [Adding a state](https://github.com/agrberg/ledger-tax/blob/main/ARCHITECTURE.md#adding-a-state) is done there too.

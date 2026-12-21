@@ -49,13 +49,17 @@ export default function App() {
     return () => clearTimeout(timer);
   }, [linkCopied]);
 
+  const localities = state ? STATES[state].localities : undefined;
+  // Where a locality list covers local tax, a typed rate would add to it, so only the list applies.
+  const typedLocalRate = localities ? 0 : parseAmount(localRate) / 100;
+
   const { rows, stateTablesYear } = useMemo(() => {
     const profile: TaxInput = normalizeInput({
       filingStatus,
       taxYear,
       state,
       locality,
-      localRate: parseAmount(localRate) / 100,
+      localRate: typedLocalRate,
       deduction: null,
       wages: profileWages({ ...DEFAULT_FORM, wages, highestRates }),
       retirementIncome: 0,
@@ -76,11 +80,9 @@ export default function App() {
         anchor: { kind: anchorKind, yield: parseAmount(anchorYield) / 100 },
       }),
     };
-  }, [filingStatus, taxYear, state, locality, localRate, wages, highestRates, holding, anchorKind, anchorYield]);
+  }, [filingStatus, taxYear, state, locality, typedLocalRate, wages, highestRates, holding, anchorKind, anchorYield]);
 
   /** Make a row's product the one you are looking at. Its yield becomes the typed yield, so no other row moves. */
-  const localities = state ? STATES[state].localities : undefined;
-
   const form: FormState = {
     filingStatus,
     taxYear,
@@ -195,22 +197,24 @@ export default function App() {
               )}
             </Field>
           )}
-          <Field
-            label="Local tax rate"
-            help="A city, county, or school-district tax on the interest you earn, or 0 if there is none. Some places tax interest at a different rate than wages. E.g. Philadelphia's school district tax on interest is 3.74% (2026) and applies to some interest, so check whether your bond qualifies."
-          >
-            {(control) => (
-              <NumberInput
-                {...control}
-                decimals={3}
-                allowBlank
-                suffix="%"
-                placeholder="0"
-                value={numberFromText(localRate)}
-                onValue={(value) => setLocalRate(textFromNumber(value))}
-              />
-            )}
-          </Field>
+          {!localities && (
+            <Field
+              label="Local tax rate"
+              help="A city, county, or school-district tax on the interest you earn, or 0 if there is none. Some places tax interest at a different rate than wages. E.g. Philadelphia's school district tax on interest is 3.74% (2026) and applies to some interest, so check whether your bond qualifies."
+            >
+              {(control) => (
+                <NumberInput
+                  {...control}
+                  decimals={3}
+                  allowBlank
+                  suffix="%"
+                  placeholder="0"
+                  value={numberFromText(localRate)}
+                  onValue={(value) => setLocalRate(textFromNumber(value))}
+                />
+              )}
+            </Field>
+          )}
           <Field
             label="Wages"
             help="Max rate ignores this amount and assumes $100,000,000 of wages, above every bracket and surtax threshold."
@@ -367,7 +371,7 @@ export default function App() {
                       )}
                     </td>
                     <td className="num" data-label="Local tax" data-testid="local-tax">
-                      {locality || parseAmount(localRate) > 0 ? (
+                      {locality || typedLocalRate > 0 ? (
                         <>
                           {formatCurrency(row.localTax)}
                           <span className="ledger-table__sub">{formatPercent(row.localTaxRate, 1)}</span>
@@ -398,7 +402,9 @@ export default function App() {
             </li>
             <li>Municipal interest that raises the tax on Social Security benefits or Medicare premiums.</li>
             <li>Tax credits and itemized deductions. State and federal tax use the standard deduction.</li>
-            <li>Local taxes beyond New York City and Maryland counties. Use the local tax rate box for others.</li>
+            <li>
+              Local taxes beyond New York City and Maryland counties. In other states, use the local tax rate box.
+            </li>
           </ul>
         </section>
       </main>
