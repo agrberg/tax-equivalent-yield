@@ -46,6 +46,11 @@ export const parseAmount = (text: string): number => {
   return Number.isFinite(value) ? value : 0;
 };
 
+/** The number a text field holds, or null while it is blank. It lets a NumberInput sit over text state. */
+export const numberFromText = (text: string): number | null => (text === '' ? null : parseAmount(text));
+
+export const textFromNumber = (value: number | null): string => (value === null ? '' : String(value));
+
 export const profileWages = (form: FormState): number =>
   form.highestRates ? HIGHEST_RATE_WAGES : parseAmount(form.wages);
 

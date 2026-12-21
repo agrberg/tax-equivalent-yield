@@ -370,3 +370,31 @@ describe('App saved scenarios', () => {
     expect(screen.queryByRole('button', { name: /^(Rename|Delete) / })).not.toBeInTheDocument();
   });
 });
+
+describe('App number fields', () => {
+  it('shows each unit beside the number and keeps it out of the label', () => {
+    render(<App />);
+    for (const [label, unit] of [
+      ['Wages', '$'],
+      ['Amount invested', '$'],
+      ['Local tax rate', '%'],
+      ['Yield', '%'],
+    ] as const) {
+      const input = screen.getByLabelText(label, { exact: true });
+      expect(input.parentElement, label).toHaveTextContent(unit);
+    }
+    expect(screen.getByLabelText('Product you are looking at').parentElement).not.toHaveTextContent(/[$%]/);
+  });
+
+  it('ignores letters, and keeps a typed decimal, in a number field', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    const invested = screen.getByLabelText('Amount invested');
+    await user.clear(invested);
+    await user.type(invested, '12a5,000.5');
+    expect(invested).toHaveValue('125000.5');
+    await user.clear(screen.getByLabelText('Yield'));
+    await user.type(screen.getByLabelText('Yield'), '4.115');
+    expect(screen.getByLabelText('Yield')).toHaveValue('4.115');
+  });
+});
