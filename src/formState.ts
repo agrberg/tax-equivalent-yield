@@ -1,7 +1,7 @@
-import { isFilingStatus } from './tax/filingStatus';
-import { isStateCode, localityRulesFor, stateRulesFor, type StateCode } from './tax/states';
-import type { FilingStatus } from './tax/types';
-import { isSupportedTaxYear } from './tax/years';
+import { isFilingStatus } from 'ledger-tax/tax/filingStatus';
+import { isStateCode, localityRulesFor, stateRulesFor, type StateCode } from 'ledger-tax/tax/states';
+import type { FilingStatus } from 'ledger-tax/tax/types';
+import { isSupportedTaxYear } from 'ledger-tax/tax/years';
 import { PRODUCT_KINDS, type ProductKind } from './tey/equivalentYield';
 
 /** Everything the form holds. Amounts stay text so a half-typed number is not rewritten under the cursor. */
