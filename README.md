@@ -59,7 +59,7 @@ Citations that are not checked against a primary source: AK, NV, SD, TN, TX, WA,
 | `src/formState.ts`                   | The form model and the URL hash codec.                                                                                                  |
 | `src/scenarios.ts`, `src/storage.ts` | Named scenarios and their `localStorage` persistence.                                                                                   |
 | `src/App.tsx`                        | The form and the comparison table.                                                                                                      |
-| `src/components/`                    | Saved-scenario list and manager, and the native-dialog `Modal`.                                                                         |
+| `src/components/`                    | Saved-scenario list and manager.                                                                                                        |
 
 ## Theme
 
