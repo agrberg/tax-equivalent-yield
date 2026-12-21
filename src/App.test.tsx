@@ -155,7 +155,7 @@ describe('App locality', () => {
     const user = userEvent.setup();
     render(<App />);
     expect(within(rowFor('corporate bond')).getByTestId('local-tax').textContent).toBe('—');
-    await user.type(screen.getByLabelText(/local tax rate/i), '3.74');
+    await user.type(screen.getByRole('textbox', { name: /local tax rate/i }), '3.74');
     expect(within(rowFor('corporate bond')).getByTestId('local-tax').textContent).toMatch(/^\$[1-9]/);
     expect(within(rowFor('out-of-state municipal')).getByTestId('local-tax').textContent).toMatch(/^\$[1-9]/);
     expect(within(rowFor('treasury')).getByTestId('local-tax').textContent).toMatch(/^\$0/);
@@ -396,5 +396,24 @@ describe('App number fields', () => {
     await user.clear(screen.getByLabelText('Yield'));
     await user.type(screen.getByLabelText('Yield'), '4.115');
     expect(screen.getByLabelText('Yield')).toHaveValue('4.115');
+  });
+});
+
+describe('App field help', () => {
+  const maxRateHelp = /Max rate ignores this amount/;
+
+  it('opens a field explanation from its info button, and not from hovering the label', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    expect(screen.getByText(maxRateHelp)).not.toBeVisible();
+
+    await user.hover(screen.getByText('Wages'));
+    expect(screen.getByText(maxRateHelp), 'hover does not open it').not.toBeVisible();
+
+    await user.click(screen.getByRole('button', { name: 'About Wages' }));
+    expect(screen.getByText(maxRateHelp)).toBeVisible();
+
+    await user.keyboard('{Escape}');
+    expect(screen.getByText(maxRateHelp)).not.toBeVisible();
   });
 });
