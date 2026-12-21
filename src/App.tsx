@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
-import { CopyButton, Field, PartHeader, SiteHeader, ThemeToggle } from 'ledger-kit';
-import { ScenarioManager } from './components/ScenarioManager';
+import { CopyButton, Field, PartHeader, ScenarioManager, SiteHeader, ThemeToggle } from 'ledger-kit';
+import { scenarioStore } from './scenarioStore';
 import { FILING_STATUS_LABELS, FILING_STATUSES } from 'ledger-tax/tax/filingStatus';
 import { formatCurrency, formatPercent } from 'ledger-tax/tax/format';
 import { calculateTax } from 'ledger-tax/tax/calculate';
@@ -264,7 +264,8 @@ export default function App() {
         <PartHeader part="II" title="Saved scenarios" />
         <p className="mb-4 mt-0 text-sm italic text-ink-muted">Saved in this browser only.</p>
         <ScenarioManager
-          form={form}
+          current={form}
+          store={scenarioStore}
           selectedName={selectedScenario}
           onSelectedNameChange={setSelectedScenario}
           onLoad={loadForm}
