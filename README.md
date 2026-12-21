@@ -23,7 +23,7 @@ For each product, the engine runs the whole return with and without the interest
 
 - Treasury interest is exempt from state tax in every state (31 U.S.C. § 3124).
 - Municipal interest is exempt from federal tax. A state taxes or exempts it by its own rules. Most states exempt their own bonds and tax other states' bonds.
-- A state is a `Jurisdiction` with no capital-gains ladder, built from per-state rules in `src/tax/states/`.
+- A state is a `Jurisdiction` with no capital-gains ladder, built from per-state rules in `ledger-tax` (`src/tax/states/`).
 - The local tax rate box applies to taxable interest only. It adds to a modelled locality.
 
 ## States
@@ -52,9 +52,9 @@ Citations that are not checked against a primary source: AK, NV, SD, TN, TX, WA,
 
 | Path                                 | Role                                                                                                                       |
 | ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------- |
-| `src/tax/`                           | Tax engine. No React, no DOM.                                                                                              |
-| `src/tax/states/`                    | One file per state, plus the shared framework (`types.ts`, `compute.ts`, `ladder.ts`) and the state registry (`index.ts`). |
-| `src/tax/years/`                     | Federal tables and the citation rules (`README.md`).                                                                       |
+| `ledger-tax` `src/tax/`              | Tax engine, installed from a git tag. No React, no DOM.                                                                    |
+| `ledger-tax` `src/tax/states/`       | One file per state, plus the shared framework (`types.ts`, `compute.ts`, `ladder.ts`) and the state registry (`index.ts`). |
+| `ledger-tax` `src/tax/years/`        | Federal tables and the citation rules (`README.md`).                                                                       |
 | `src/tey/`                           | The yield solver.                                                                                                          |
 | `src/formState.ts`                   | The form model and the URL hash codec.                                                                                     |
 | `src/scenarios.ts`, `src/storage.ts` | Named scenarios and their `localStorage` persistence.                                                                      |
@@ -65,9 +65,9 @@ Citations that are not checked against a primary source: AK, NV, SD, TN, TX, WA,
 
 The page uses the paper-and-ink `ledger-kit` package, which has a light and a dark theme. The header toggle switches between them and remembers the choice in `localStorage`. With no saved choice, the page follows the system setting.
 
-## Origin
+## Tax engine
 
-`src/tax` starts as a copy of the federal tax engine in [agrberg/tax-visualizer](https://github.com/agrberg/tax-visualizer) at commit `647762c1ad027ebbbc8b695c487d612f9f8a229c`. The two repos change independently. A shared package is a later step, after the state-tax API settles.
+The tax engine, year tables and state rules come from [agrberg/ledger-tax](https://github.com/agrberg/ledger-tax), which this app installs from a git tag. That repo documents where each figure comes from.
 
 ## Commands
 

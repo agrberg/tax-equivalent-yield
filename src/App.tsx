@@ -1,13 +1,13 @@
 import { useEffect, useMemo, useState } from 'react';
 import { CopyButton, Field, PartHeader, SiteHeader, ThemeToggle } from 'ledger-kit';
 import { ScenarioManager } from './components/ScenarioManager';
-import { FILING_STATUS_LABELS, FILING_STATUSES } from './tax/filingStatus';
-import { formatCurrency, formatPercent } from './tax/format';
-import { calculateTax } from './tax/calculate';
-import { normalizeInput } from './tax/input';
-import type { FilingStatus, TaxInput } from './tax/types';
-import { AVAILABLE_YEARS } from './tax/years';
-import { STATE_CODES, STATES, isStateCode, type StateCode } from './tax/states';
+import { FILING_STATUS_LABELS, FILING_STATUSES } from 'ledger-tax/tax/filingStatus';
+import { formatCurrency, formatPercent } from 'ledger-tax/tax/format';
+import { calculateTax } from 'ledger-tax/tax/calculate';
+import { normalizeInput } from 'ledger-tax/tax/input';
+import type { FilingStatus, TaxInput } from 'ledger-tax/tax/types';
+import { AVAILABLE_YEARS } from 'ledger-tax/tax/years';
+import { STATE_CODES, STATES, isStateCode, type StateCode } from 'ledger-tax/tax/states';
 import { DEFAULT_FORM, encodeForm, parseAmount, parseFormHash, profileWages, type FormState } from './formState';
 import { equivalentYields, PRODUCT_KINDS, type EquivalentYield, type ProductKind } from './tey/equivalentYield';
 

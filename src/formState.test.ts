@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { calculateTax } from './tax/calculate';
-import { STATE_CODES, type StateCode } from './tax/states/codes';
-import { makeInput } from './tax/testUtils';
+import { calculateTax } from 'ledger-tax/tax/calculate';
+import { STATE_CODES, type StateCode } from 'ledger-tax/tax/states/codes';
+import { makeInput } from 'ledger-tax/tax/testUtils';
 import {
   DEFAULT_FORM,
   HIGHEST_RATE_WAGES,

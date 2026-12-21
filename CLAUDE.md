@@ -12,9 +12,9 @@ See `README.md`. Run `npm run check` (format check, lint, build, unit tests) bef
 
 ## Architecture
 
-Frontend-only SPA. No backend, no API, no network calls. `src/tax/` is a pure TypeScript engine with no React and no DOM. It was copied from `agrberg/tax-visualizer`; the same conventions apply (newest-first effective dating, one input sanitizer in `src/tax/input.ts`, tests through public entry points, named regex constants).
+Frontend-only SPA. No backend, no API, no network calls. The tax engine, year tables and state rules come from `ledger-tax`, a git dependency pinned to a release tag. It is pure TypeScript with no React and no DOM. Change tax code or figures in that repo, tag a release, and bump the pin in `package.json`. Its conventions are newest-first effective dating, one input sanitizer (`src/tax/input.ts` there), tests through public entry points, and named regex constants.
 
-Layout: `src/tax/states/` holds one file per state plus the shared framework. `src/tey/` holds the yield solver. `src/formState.ts` holds the form model and the URL hash codec. See README.md for the state list and the known limits.
+Layout: `src/tey/` holds the yield solver. `src/formState.ts` holds the form model and the URL hash codec. See README.md for the state list and the known limits.
 
 ## Git worktrees
 

@@ -4,7 +4,7 @@ A single-page React app with no backend. All computation is pure, synchronous, c
 
 The code has three layers:
 
-- **`src/tax/`** is a pure tax engine. It has no React and no DOM. It takes a `TaxInput` and returns a `TaxResult`.
+- **[`ledger-tax`](https://github.com/agrberg/ledger-tax)** (source in its `src/tax/`) is a pure tax engine, installed as a git dependency. It has no React and no DOM. It takes a `TaxInput` and returns a `TaxResult`.
 - **`src/tey/`** is the yield solver. It calls the engine and returns one `EquivalentYield` for each product.
 - **`src/`** is the React UI. It holds the form, calls the solver, and renders the table.
 
@@ -26,7 +26,7 @@ flowchart TB
         eq["equivalentYields()"]
     end
 
-    subgraph engine["Tax engine (src/tax/) - pure, no React"]
+    subgraph engine["Tax engine (ledger-tax) - pure, no React"]
         calc["calculateTax()"]
         fed["federal Jurisdiction"]
         st["state Jurisdiction<br/>+ locality"]
@@ -44,7 +44,9 @@ flowchart TB
 
 `App` keeps one `FormState`. It builds a `TaxInput` for the filer, then calls `equivalentYields`. The result feeds the comparison table.
 
-## Engine (`src/tax/`)
+## Engine (`ledger-tax`)
+
+Paths in this section are inside the ledger-tax repository.
 
 `calculateTax(input)` runs three steps:
 
@@ -54,7 +56,7 @@ flowchart TB
 
 `TaxResult` holds `federal`, `state`, and `local` side by side. Each is a `JurisdictionResult`.
 
-The federal engine and the year tables in `src/tax/years/` are a copy from [agrberg/tax-visualizer](https://github.com/agrberg/tax-visualizer). The state layer is new.
+The federal engine, the year tables in `src/tax/years/`, and the state layer are in ledger-tax, together with the source of every figure and the tool that adds a year. A change to any of them is made there, tagged, and taken here by bumping the pin in `package.json`.
 
 ### Interest types
 
