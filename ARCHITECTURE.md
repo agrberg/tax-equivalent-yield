@@ -46,50 +46,13 @@ flowchart TB
 
 ## Engine (`ledger-tax`)
 
-Paths in this section are inside the ledger-tax repository.
+`calculateTax(input)` returns a `TaxResult` with `federal`, `state`, and `local` side by side. The solver depends on three behaviours, each described in [ledger-tax's ARCHITECTURE.md](https://github.com/agrberg/ledger-tax/blob/main/ARCHITECTURE.md):
 
-`calculateTax(input)` runs three steps:
+- [Interest types](https://github.com/agrberg/ledger-tax/blob/main/ARCHITECTURE.md#interest-types): Treasury interest is never taxed by a state, and a state taxes municipal interest by its own flags. Municipal interest never reaches federal income or the NIIT base.
+- [Typed local rate](https://github.com/agrberg/ledger-tax/blob/main/ARCHITECTURE.md#typed-local-rate): the city or school rate box applies to taxable interest only.
+- [State tables](https://github.com/agrberg/ledger-tax/blob/main/ARCHITECTURE.md#states-srctaxstates): a year older than every state table uses the oldest table. The result reports `stateTablesYear`, and the UI shows a note when it differs from the chosen year.
 
-1. `classifyIncome` sorts the input into ordinary and preferential pools.
-2. `computeJurisdiction` computes the federal tax: deduction, bracket fills, surcharges (NIIT, Additional Medicare Tax, Social Security, Medicare).
-3. If the input names a state, `computeState` computes the state tax and the locality tax. A typed city or school rate adds to the locality tax.
-
-`TaxResult` holds `federal`, `state`, and `local` side by side. Each is a `JurisdictionResult`.
-
-The federal engine, the year tables in `src/tax/years/`, and the state layer are in ledger-tax, together with the source of every figure and the tool that adds a year. A change to any of them is made there, tagged, and taken here by bumping the pin in `package.json`.
-
-### Interest types
-
-`TaxInput` has four interest fields:
-
-| Field                    | Federal                  | State                                                            |
-| ------------------------ | ------------------------ | ---------------------------------------------------------------- |
-| `interest`               | Taxed. In the NIIT base. | Taxed.                                                           |
-| `treasuryInterest`       | Taxed. In the NIIT base. | Never taxed (31 U.S.C. § 3124).                                  |
-| `inStateMuniInterest`    | Never taxed.             | Taxed only if the state's `taxesInStateMuniInterest` is true.    |
-| `outOfStateMuniInterest` | Never taxed.             | Taxed unless the state's `taxesOutOfStateMuniInterest` is false. |
-
-Municipal interest stays out of `IncomeSource`, so it never reaches federal income, modified adjusted gross income, or the NIIT base. `stateIncome` in `src/tax/states/compute.ts` adds the municipal interest that a state taxes to that state's interest.
-
-### States (`src/tax/states/`)
-
-A state is a `StateRules` object (`types.ts`). It has:
-
-- `years`: `StateYearTables`, newest first. Each has brackets, the standard deduction, and a `source` string that names the form that the figures came from.
-- Two muni flags: `taxesInStateMuniInterest` and `taxesOutOfStateMuniInterest`.
-- `surcharges`: extra taxes by bracket, such as the California 1% surtax.
-- Optional hooks that read a `DeductionContext`: `deduction` (income-dependent deduction), `credit`, and `additionalTax`.
-- Optional `localities`: local income taxes that the same state income base feeds (New York City, Maryland counties).
-
-`computeState` turns `StateRules` into a `Jurisdiction` with no preferential ladder, so capital gains fold into ordinary income. A locality taxes the state income after the state deduction.
-
-`tablesForYear` picks the newest table at or before the input year. A year older than every table uses the oldest table. The result reports `stateTablesYear`, and the UI shows a note when it differs from the chosen year.
-
-The registry in `index.ts` maps each `StateCode` to its rules. The 8 states with no income tax share `no-income-tax.ts`.
-
-### Typed local rate
-
-`TaxInput.localRate` is a fraction that `normalizeInput` clamps to 0 through 0.2. `computeTypedLocal` applies it to taxable interest only. Wages, dividends, and gains are out of its base, because the compared products return principal at maturity. With no state chosen, Treasury and in-state muni interest are exempt, and out-of-state muni interest is taxed.
+A change to the engine, the tables, or a state is made in ledger-tax, tagged, and taken here by bumping the pin in `package.json`. [Adding a state](https://github.com/agrberg/ledger-tax/blob/main/ARCHITECTURE.md#adding-a-state) is done there too.
 
 ## Solver (`src/tey/equivalentYield.ts`)
 
@@ -110,21 +73,9 @@ The registry in `index.ts` maps each `StateCode` to its rules. The 8 states with
 
 ## Conventions
 
-- **Newest-first effective dating.** Year tables sort newest first. A lookup returns the first entry at or before the input year.
-- **One input sanitizer.** `normalizeInput` in `src/tax/input.ts` clamps and rounds every field.
-- **Cited figures.** Each state year table has a `source` string. A figure that has no primary source says so in that string.
-- **Tests through public entry points.** State tests call `calculateTax`. Solver tests call `equivalentYields`. Test files sit next to the source file.
+- **Tests through public entry points.** Solver tests call `equivalentYields`. Test files sit next to the source file.
 - **Named regex constants** in `src/formState.ts`.
-
-## Adding a state
-
-1. Add the code to `STATE_CODES` in `codes.ts`.
-2. Create `<state>.ts` with a `StateRules` object. Use a hook only when the state's rule depends on income or on federal tax.
-3. Cite the form or page for each year in the `source` string.
-4. Register the rules in `STATES` in `index.ts`.
-5. Write the test file first. Use a worked example from the state's own instructions, and a case that the state must not tax (for example Treasury interest).
-6. Add the state to the list in `README.md`.
 
 ## Known limits
 
-The README lists what the engine does not model. The unverified citations are in the `source` strings of the no-income-tax states and of `new-hampshire.ts`.
+The README lists what the engine does not model. The unverified citations are in the `source` strings of the no-income-tax states and of the New Hampshire file in ledger-tax.
