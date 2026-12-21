@@ -200,7 +200,7 @@ export default function App() {
           {!localities && (
             <Field
               label="Local tax rate"
-              help="A city, county, or school-district tax on the interest you earn, or 0 if there is none. Some places tax interest at a different rate than wages. E.g. Philadelphia's school district tax on interest is 3.74% (2026) and applies to some interest, so check whether your bond qualifies."
+              help="A city, county, or school-district tax on the interest you earn, or 0 if there is none. Some places tax interest at a different rate than wages. E.g. Philadelphia's School Income Tax is 3.735% (2026) and applies to some interest, so check whether your bond qualifies. It does not tax Treasuries, Pennsylvania bonds, or interest on a CD bought from a bank. The calculator leaves out the first two but taxes every CD, so a bank CD shows more local tax than you would owe."
             >
               {(control) => (
                 <NumberInput

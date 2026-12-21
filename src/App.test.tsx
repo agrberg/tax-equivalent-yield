@@ -419,6 +419,16 @@ describe('App number fields', () => {
 });
 
 describe('App field help', () => {
+  it('gives the 2026 Philadelphia rate for the local tax rate box and warns that a bank CD is taxed there', async () => {
+    const user = userEvent.setup();
+    render(<App />);
+    await user.click(screen.getByRole('button', { name: 'About Local tax rate' }));
+    const help = screen.getByText(/Philadelphia/);
+    expect(help).toHaveTextContent('3.735% (2026)');
+    expect(help).not.toHaveTextContent('3.74%');
+    expect(help).toHaveTextContent(/CD/);
+  });
+
   const maxRateHelp = /Max rate ignores this amount/;
 
   it('opens a field explanation from its info button, and not from hovering the label', async () => {
