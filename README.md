@@ -10,7 +10,7 @@ Everything runs in the browser. There is no backend and no network call.
 
 ## What the calculator does
 
-- Takes filing status, tax year (2019 to 2026), wages, state, locality, an optional city or school tax rate, the amount invested, and one product with its yield.
+- Takes filing status, tax year (2019 to 2027), wages, state, locality, an optional city or school tax rate, the amount invested, and one product with its yield.
 - Shows the yield that each other product needs to leave the same after-tax dollars. Each row shows the federal, state, and local tax on the interest and the total tax rate.
 - Click a row to make that product the one you enter a yield for.
 - "Max rate" assumes $100,000,000 of wages.
