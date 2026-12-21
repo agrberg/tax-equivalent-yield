@@ -7,8 +7,10 @@ import {
   HIGHEST_RATE_WAGES,
   decodeForm,
   encodeForm,
+  numberFromText,
   parseAmount,
   profileWages,
+  textFromNumber,
   type FormState,
 } from './formState';
 
@@ -97,4 +99,22 @@ describe('HIGHEST_RATE_WAGES', () => {
       );
     },
   );
+});
+
+describe('number text for a NumberInput', () => {
+  it('reads blank as null and anything else as a number', () => {
+    expect(numberFromText('')).toBeNull();
+    expect(numberFromText('0')).toBe(0);
+    expect(numberFromText('3.74')).toBe(3.74);
+  });
+
+  it('writes null as blank and a number as its shortest text', () => {
+    expect(textFromNumber(null)).toBe('');
+    expect(textFromNumber(0)).toBe('0');
+    expect(textFromNumber(250000)).toBe('250000');
+  });
+
+  it('round-trips the text a share link carries', () => {
+    for (const text of ['', '100000', '3.74', '4.115']) expect(textFromNumber(numberFromText(text))).toBe(text);
+  });
 });

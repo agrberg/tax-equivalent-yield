@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { CopyButton, Field, PartHeader, ScenarioManager, SiteHeader, ThemeToggle } from 'ledger-kit';
+import { CopyButton, Field, NumberInput, PartHeader, ScenarioManager, SiteHeader, ThemeToggle } from 'ledger-kit';
 import { scenarioStore } from './scenarioStore';
 import { FILING_STATUS_LABELS, FILING_STATUSES } from 'ledger-tax/tax/filingStatus';
 import { formatCurrency, formatPercent } from 'ledger-tax/tax/format';
@@ -8,7 +8,16 @@ import { normalizeInput } from 'ledger-tax/tax/input';
 import type { FilingStatus, TaxInput } from 'ledger-tax/tax/types';
 import { AVAILABLE_YEARS } from 'ledger-tax/tax/years';
 import { STATE_CODES, STATES, isStateCode, type StateCode } from 'ledger-tax/tax/states';
-import { DEFAULT_FORM, encodeForm, parseAmount, parseFormHash, profileWages, type FormState } from './formState';
+import {
+  DEFAULT_FORM,
+  encodeForm,
+  numberFromText,
+  parseAmount,
+  parseFormHash,
+  profileWages,
+  textFromNumber,
+  type FormState,
+} from './formState';
 import { equivalentYields, PRODUCT_KINDS, type EquivalentYield, type ProductKind } from './tey/equivalentYield';
 
 const PRODUCT_LABELS: Record<ProductKind, string> = {
@@ -187,33 +196,38 @@ export default function App() {
             </Field>
           )}
           <Field
-            label="Local tax rate (%)"
+            label="Local tax rate"
             help="A city, county, or school-district tax on the interest you earn, or 0 if there is none. Some places tax interest at a different rate than wages. E.g. Philadelphia's school district tax on interest is 3.74% (2026) and applies to some interest, so check whether your bond qualifies."
           >
             {(control) => (
-              <input
+              <NumberInput
                 {...control}
-                inputMode="decimal"
+                decimals={3}
+                allowBlank
+                suffix="%"
                 placeholder="0"
-                value={localRate}
-                onChange={(e) => setLocalRate(e.target.value)}
+                value={numberFromText(localRate)}
+                onValue={(value) => setLocalRate(textFromNumber(value))}
               />
             )}
           </Field>
           <Field
-            label="Wages ($)"
+            label="Wages"
             help="Max rate ignores this amount and assumes $100,000,000 of wages, above every bracket and surtax threshold."
           >
             {(control) => (
               <div className="flex items-center gap-3">
-                <input
-                  {...control}
-                  className="min-w-0 flex-1"
-                  inputMode="decimal"
-                  value={wages}
-                  disabled={highestRates}
-                  onChange={(e) => setWages(e.target.value)}
-                />
+                <div className="min-w-0 flex-1">
+                  <NumberInput
+                    {...control}
+                    decimals={2}
+                    allowBlank
+                    prefix="$"
+                    disabled={highestRates}
+                    value={numberFromText(wages)}
+                    onValue={(value) => setWages(textFromNumber(value))}
+                  />
+                </div>
                 <label className="button toggle shrink-0">
                   <input type="checkbox" checked={highestRates} onChange={(e) => setHighestRates(e.target.checked)} />
                   Max rate
@@ -221,9 +235,16 @@ export default function App() {
               </div>
             )}
           </Field>
-          <Field label="Amount invested ($)">
+          <Field label="Amount invested">
             {(control) => (
-              <input {...control} inputMode="decimal" value={holding} onChange={(e) => setHolding(e.target.value)} />
+              <NumberInput
+                {...control}
+                decimals={2}
+                allowBlank
+                prefix="$"
+                value={numberFromText(holding)}
+                onValue={(value) => setHolding(textFromNumber(value))}
+              />
             )}
           </Field>
           <Field label="Product you are looking at">
@@ -237,13 +258,15 @@ export default function App() {
               </select>
             )}
           </Field>
-          <Field label="Yield (%)">
+          <Field label="Yield">
             {(control) => (
-              <input
+              <NumberInput
                 {...control}
-                inputMode="decimal"
-                value={anchorYield}
-                onChange={(e) => setAnchorYield(e.target.value)}
+                decimals={3}
+                allowBlank
+                suffix="%"
+                value={numberFromText(anchorYield)}
+                onValue={(value) => setAnchorYield(textFromNumber(value))}
               />
             )}
           </Field>
