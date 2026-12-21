@@ -202,7 +202,7 @@ export default function App() {
           </Field>
           <Field
             label="Wages ($)"
-            help="Max rate ignores this amount and assumes $10,000,000 of wages, above every bracket and surtax threshold."
+            help="Max rate ignores this amount and assumes $100,000,000 of wages, above every bracket and surtax threshold."
           >
             {(control) => (
               <div className="flex items-center gap-3">
