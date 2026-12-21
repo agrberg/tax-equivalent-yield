@@ -220,19 +220,17 @@ export default function App() {
             help="Max rate ignores this amount and assumes $100,000,000 of wages, above every bracket and surtax threshold."
           >
             {(control) => (
-              <div className="flex items-center gap-3">
-                <div className="min-w-0 flex-1">
-                  <NumberInput
-                    {...control}
-                    decimals={2}
-                    allowBlank
-                    prefix="$"
-                    disabled={highestRates}
-                    value={numberFromText(wages)}
-                    onValue={(value) => setWages(textFromNumber(value))}
-                  />
-                </div>
-                <label className="button toggle shrink-0">
+              <div className="field__row">
+                <NumberInput
+                  {...control}
+                  decimals={2}
+                  allowBlank
+                  prefix="$"
+                  disabled={highestRates}
+                  value={numberFromText(wages)}
+                  onValue={(value) => setWages(textFromNumber(value))}
+                />
+                <label className="button toggle">
                   <input type="checkbox" checked={highestRates} onChange={(e) => setHighestRates(e.target.checked)} />
                   Max rate
                 </label>
